@@ -1,11 +1,11 @@
 {
- "name": "Badminton Score",
- "short_name": "Badminton",
+ "name": "Smash Log",
+ "short_name": "Smash Log",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
- "background_color": "#0b1f17",
- "theme_color": "#0b1f17",
+ "background_color": "#0a2a21",
+ "theme_color": "#0a2a21",
  "icons": [
   {
    "src": "icon-192.png",
