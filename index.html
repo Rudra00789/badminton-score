@@ -3,65 +3,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Badminton Score</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1f17">
+<meta name="theme-color" content="#0a2a21">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Badminton">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:dark;--bg:#0a2a21;--bg-deep:#062018;--surface:#10382c;--surface2:#164233;--text:#f4f7f2;--muted:#9db8ab;--dim:#9db8ab;--border:#23503f;--accent:#c8f542;--on-accent:#14260a;--danger:#ff7a6b;--danger-soft:#164233;--warn:#c8f542;--warn-text:#14260a;--radius:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;background:#0b1f17;color:#f2f7f4}
-header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px;margin:0}.sub{opacity:.75;font-size:13px}
-main{padding:10px 14px 92px;max-width:760px;margin:0 auto}
-.card{background:#123326;border:1px solid #1f4d3a;border-radius:16px;padding:14px;margin:12px 0}
-label{font-size:13px;opacity:.85;display:block;margin:10px 0 5px}
-select,input{width:100%;padding:13px;border-radius:11px;border:1px solid #2b6650;background:#0d2a1f;color:#fff;font-size:16px}
-button{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;background:#22c55e;color:#06240f;cursor:pointer}
-button.secondary{background:#1c4634;color:#eafff2}button.danger{background:#7f1d1d;color:#ffe4e4}
-button.smallbtn{padding:8px 11px;font-size:13px}button:disabled{opacity:.45}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.seg{display:flex;gap:10px}.seg button{flex:1;background:#1c4634;color:#dff5e8}.seg button.on{background:#facc15;color:#332600}
+body{margin:0;font-family:Barlow,system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+h1,.condensed{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif}
+header{padding:calc(6px + env(safe-area-inset-top)) 16px 6px;background:var(--bg-deep);display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+header h1{display:none}
+.sub{display:none}
+#syncPill{font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button.secondary{background:transparent;border:0;color:var(--accent);padding:6px 4px;font-size:13px;font-weight:700}
+main{padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-width:768px;margin:0 auto}
+.pageh1{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:36px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;margin:0 0 14px}
+.card{background:var(--surface);border:0;border-radius:16px;padding:14px 16px;margin:12px 0}
+.card h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);display:block;margin:14px 0 6px}
+select,input{width:100%;padding:11px 12px;border-radius:12px;border:0;background:var(--bg-deep);color:var(--text);font-size:16px;font-weight:600;outline:none;font-family:inherit}
+button{border:0;border-radius:16px;padding:14px 16px;font-size:20px;font-weight:700;background:var(--accent);color:var(--on-accent);cursor:pointer;font-family:"Barlow Condensed",Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:32px}
+button.secondary{background:var(--surface2);color:var(--text)}
+button.danger{background:var(--surface2);color:var(--danger)}
+button.smallbtn{padding:7px 12px;font-size:13px;border-radius:999px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;background:var(--surface);color:var(--text);text-align:left;padding:12px 14px;font-size:24px}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.tabletoggle{background:var(--surface);border-radius:16px;padding:4px;gap:4px}
+.tabletoggle button{background:transparent;color:var(--dim);text-align:center;padding:10px 4px;font-size:18px;border-radius:12px}
+.tabletoggle button.on{background:var(--accent);color:var(--on-accent)}
 .scorewrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.panel{border-radius:20px;padding:18px 10px;text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;user-select:none}
-.panel:active{transform:scale(.985)}
-.panel .tname{font-size:21px;font-weight:800;word-break:break-word}
-.panel .players{font-size:13px;opacity:.92;margin-top:4px}
-.panel .score{font-size:96px;font-weight:900;line-height:1.05}
-.panel .serve{font-size:14px;font-weight:800;min-height:20px}
-.badge{display:inline-block;background:#facc15;color:#332600;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;margin-top:6px}
-.banner{background:#facc15;color:#332600;text-align:center;font-weight:900;border-radius:12px;padding:11px;margin-top:12px;font-size:17px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 4px;text-align:center;border-bottom:1px solid #1f4d3a;vertical-align:middle}
+.panel{border-radius:24px;padding:16px 8px;text-align:center;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;user-select:none;color:var(--text)}
+.panel:active{filter:brightness(1.25)}
+.panel .tname{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;line-height:1.05;word-break:break-word;margin-top:8px}
+.panel .players{font-size:13px;color:var(--dim);margin-top:3px}
+.panel .score{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:clamp(96px,34vw,190px);font-weight:700;line-height:1;letter-spacing:-.01em}
+.panel .serve{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;min-height:20px}
+.badge{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+.banner{color:var(--accent);text-align:center;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+th,td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--border);vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
-tr.first td{background:rgba(250,204,21,.13);font-weight:800}
-.hist{padding:11px 0;border-bottom:1px solid #1f4d3a;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.small{font-size:13px;opacity:.8}.win{color:#4ade80;font-weight:800}
-nav{position:fixed;left:0;right:0;bottom:0;background:#08170f;border-top:1px solid #1f4d3a;display:flex;z-index:5}
-nav button{flex:1;background:transparent;color:#bfe6cf;border-radius:0;padding:15px 2px;font-size:14px}
-nav button.on{color:#facc15}
+tr:last-child td{border-bottom:0}
+tr.first td{font-weight:700}
+.hist{padding:11px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hist:last-child{border-bottom:0}
+.small{font-size:13px;color:var(--dim);line-height:1.45}
+.win{color:var(--accent);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg-deep);border-top:1px solid var(--border);display:flex;z-index:7;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:transparent;color:var(--dim);border-radius:0;padding:10px 2px 8px;font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--accent)}
 .teamhead{display:flex;align-items:center;gap:10px}.dot{width:18px;height:18px;border-radius:50%;flex:none}
 .hidden{display:none!important}.center{text-align:center}
-.bigwin{font-size:28px;font-weight:900;text-align:center;margin:8px 0}
-.avatar{border-radius:50%;object-fit:cover;flex:none;background:#1c4634}
-.initials{border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
-.prow{display:flex;gap:10px;align-items:center;margin-top:10px}
-.prow input{flex:1}.pbtns{display:flex;gap:6px;margin-top:6px}
+.bigwin{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:36px;font-weight:700;text-transform:uppercase;text-align:center;margin:8px 0}
+.avatar{border-radius:50%;object-fit:cover;flex:none;background:var(--surface2)}
+.initials{border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700}
+.prow{display:flex;gap:12px;align-items:center;margin-top:12px}
+.prow input{flex:1}.pbtns{display:flex;gap:6px;margin:7px 0 2px 68px;flex-wrap:wrap}
 .vsavatars{display:flex;align-items:center;gap:6px}
-.tabletoggle{margin:12px 0 2px}.tabletoggle button{padding:12px 4px;font-size:15px}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tablewrap table{min-width:340px}
-.tablewrap th,.tablewrap td{white-space:nowrap;padding:9px 3px}
+.tablewrap th,.tablewrap td{white-space:nowrap}
 .tablewrap td:first-child{white-space:normal;min-width:118px}
+#syncCard h3{margin-top:0}
+@media(max-width:420px){.panel{min-height:320px}.pbtns{margin-left:0}}
 </style></head><body>
-<header><div><h1>🏸 Badminton Score</h1><div class="sub">Singles &amp; doubles · 15 / 21 points · single set</div></div>
-<div style="text-align:right"><button class="secondary" onclick="shareSummary()">Share</button><div id="syncPill" class="small" style="margin-top:4px">⚪ Sync off</div></div></header>
+<header onclick="showTab('teams')"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div><button class="secondary" onclick="event.stopPropagation();shareSummary()">Share</button></header>
 <main>
-<section id="tab-match">
+<section id="tab-match"><h1 class="pageh1">Next match</h1>
  <div id="setup" class="card">
-  <h3 style="margin:2px 0">New match</h3>
+  <h3 style="margin:2px 0">Match setup</h3>
   <label>Format</label>
   <div class="seg"><button id="mSingles" onclick="setMode('singles')">👤 Singles</button>
   <button id="mDoubles" class="on" onclick="setMode('doubles')">👥 Doubles</button></div>
@@ -74,7 +94,7 @@ nav button.on{color:#facc15}
   <button style="width:100%" onclick="startMatch()">▶ Start match</button>
  </div>
  <div id="live" class="hidden">
-  <div id="deuceBanner" class="banner hidden">🔥 Deuce — 2 in a row wins!</div>
+  <div id="deuceBanner" class="banner hidden">Deuce — 2 in a row wins</div>
   <div class="scorewrap">
    <div class="panel" id="panelA" onclick="point('A')"></div>
    <div class="panel" id="panelB" onclick="point('B')"></div>
@@ -89,7 +109,7 @@ nav button.on{color:#facc15}
  <div id="finished" class="card hidden"></div>
  <div class="card"><h3 style="margin:2px 0">Today</h3><div id="todaySummary" class="small"></div></div>
 </section>
-<section id="tab-table" class="hidden">
+<section id="tab-table" class="hidden"><h1 class="pageh1">Table</h1>
  <div class="seg tabletoggle" role="tablist" aria-label="Table type">
   <button id="tt-doubles" class="on" onclick="setTableView('doubles')">👥 Doubles</button>
   <button id="tt-singles" onclick="setTableView('singles')">👤 Singles</button>
@@ -105,11 +125,11 @@ nav button.on{color:#facc15}
   <div id="playerTable" class="tablewrap"></div>
   <p class="small">Combined singles + doubles record per player.</p></div>
 </section>
-<section id="tab-history" class="hidden">
+<section id="tab-history" class="hidden"><h1 class="pageh1">History</h1>
  <div class="card"><h3 style="margin:2px 0">Match history</h3><div id="history"></div></div>
  <button class="secondary" style="width:100%" onclick="shareSummary()">📋 Share today's summary + table</button>
 </section>
-<section id="tab-teams" class="hidden">
+<section id="tab-teams" class="hidden"><h1 class="pageh1">Teams &amp; players</h1>
  <div class="card" id="syncCard"></div>
  <div id="teamList"></div>
  <div class="card"><h3 style="margin:2px 0">Add a team (doubles)</h3>
@@ -135,7 +155,10 @@ nav button.on{color:#facc15}
 </nav>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
 <script>
-var COLORS=['#15803d','#2563eb','#dc2626','#9333ea','#ea580c','#0891b2','#db2777','#65a30d'];
+var COLORS=['#c8f542','#ff8a3d','#4cc3ff','#c792ff','#ff6bb5','#2ee6a8','#ffd23d','#ff6b6b'];
+var ONCOLORS=['#1a2b05','#331803','#04263b','#2a0a45','#3d0a24','#04382a','#3a2c02','#3d0a0a'];
+function onColor(c){var i=COLORS.indexOf(c);return i>=0?ONCOLORS[i]:'#14260a'}
+function softColor(c){return c+'24'}
 var KEY='badmintonScoreV3';
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function defaultState(){return{teams:[
@@ -145,7 +168,7 @@ function defaultState(){return{teams:[
  solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',lastFinished:null}}
 var state=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));
- if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};return s}}catch(e){}
+ if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
  return defaultState()}
 function save(){if(!(window.sync&&sync.applying)){state._v=(state._v||0)+1;state._updatedAt=Date.now();state._device=deviceId}
  try{localStorage.setItem(KEY,JSON.stringify(state))}
@@ -157,13 +180,14 @@ function initials(n){var p=String(n||'?').trim().split(/\s+/);
  return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
 function avatarHTML(key,name,color,size){
  var ph=state.photos[key];
- if(ph)return '<img class="avatar" width="'+size+'" height="'+size+'" src="'+ph+'" alt="">';
- return '<span class="initials" style="width:'+size+'px;height:'+size+'px;background:'+(color||'#1c4634')+
-  ';font-size:'+Math.round(size*0.38)+'px">'+esc(initials(name))+'</span>'}
+ var col=color||'#c8f542';
+ if(ph)return '<img class="avatar" width="'+size+'" height="'+size+'" src="'+ph+'" alt="" style="outline:2px solid '+col+'">';
+ return '<span class="initials" style="width:'+size+'px;height:'+size+'px;background:'+softColor(col)+';color:'+col+';outline:2px solid '+col+
+  ';font-size:'+Math.max(11,Math.round(size*0.38))+'px">'+esc(initials(name))+'</span>'}
 function allPlayers(){var out=[];
  state.teams.forEach(function(t){t.players.forEach(function(p,i){
   out.push({key:'r:'+t.id+':'+i,name:p,sub:t.name,color:t.color})})});
- state.solo.forEach(function(p){out.push({key:'s:'+p.id,name:p.name,sub:'Singles',color:'#0f766e'})});
+ state.solo.forEach(function(p){out.push({key:'s:'+p.id,name:p.name,sub:'Singles',color:'#2ee6a8'})});
  return out}
 function playerByKey(k){var a=allPlayers();
  for(var i=0;i<a.length;i++)if(a[i].key===k)return a[i];return null}
@@ -252,10 +276,11 @@ function panelHTML(S,score,side,l){
  var mp=(!l.deuce&&score===l.target-1)
    ?'<div><span class="badge">Match point</span></div>':'';
  return '<div class="vsavatars">'+avatars+'</div>'+
-  '<div class="tname">'+esc(S.name)+'</div>'+
+  '<div class="tname" style="color:'+S.color+'">'+esc(S.name)+'</div>'+
   '<div class="players">'+esc(S.sub)+'</div>'+
-  '<div class="score">'+score+'</div>'+
-  '<div class="serve">'+(l.serve===side?'🏸 Serving':'')+'</div>'+mp+streak}
+  '<div class="score" style="color:'+S.color+'">'+score+'</div>'+
+  '<div class="serve">'+(l.serve===side?'<span class="badge" style="background:'+S.color+';color:'+onColor(S.color)+'">● Serving</span>':'')+'</div>'+mp+streak+
+  '<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-top:8px">Tap for point</div>'}
 function renderLive(){var l=state.live;
  document.getElementById('setup').classList.toggle('hidden',!!l||!!state.lastFinished);
  document.getElementById('live').classList.toggle('hidden',!l);
@@ -273,7 +298,7 @@ function renderLive(){var l=state.live;
  if(!l)return;
  document.getElementById('deuceBanner').classList.toggle('hidden',!l.deuce);
  var pa=document.getElementById('panelA'),pb=document.getElementById('panelB');
- pa.style.background=l.A.color;pb.style.background=l.B.color;
+ pa.style.background=softColor(l.A.color);pa.style.outline='2px solid '+l.A.color;pb.style.background=softColor(l.B.color);pb.style.outline='2px solid '+l.B.color;
  pa.innerHTML=panelHTML(l.A,l.scoreA,'A',l);
  pb.innerHTML=panelHTML(l.B,l.scoreB,'B',l)}
 function stats(){var T={},P={};
@@ -313,7 +338,7 @@ function renderTable(){var s=stats();
  document.getElementById('singlesTable').innerHTML=s.singles.length?
   '<table><tr><th># Player</th><th>P</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
   s.singles.map(function(p,i){return '<tr class="'+(i===0&&p.sw>0?'first':'')+'"><td><span class="vsavatars">'+
-   avatarHTML(p.key,p.name,'#0f766e',30)+'<span>'+(i+1)+'. '+esc(p.name)+'</span></span></td>'+
+   avatarHTML(p.key,p.name,'#2ee6a8',30)+'<span>'+(i+1)+'. '+esc(p.name)+'</span></span></td>'+
    '<td>'+p.sp+'</td><td>'+p.sw+'</td><td>'+p.sl+'</td>'+
    '<td>'+(p.sp?Math.round(p.sw/p.sp*100):0)+'%</td><td>'+p.spf+'</td><td>'+p.spa+'</td>'+
    '<td>'+diffTxt(p.spf,p.spa)+'</td><td><b>'+(p.sw*2)+'</b></td></tr>'}).join('')+'</table>'
@@ -367,7 +392,7 @@ function renderTeams(){
   ' onclick="removeTeam(\''+t.id+'\')">Remove team</button></div>'}).join('');
  document.getElementById('soloList').innerHTML=state.solo.length?state.solo.map(function(p){
   var key='s:'+p.id;
-  return '<div class="prow">'+avatarHTML(key,p.name,'#0f766e',52)+
+  return '<div class="prow">'+avatarHTML(key,p.name,'#2ee6a8',52)+
    '<input value="'+esc(p.name)+'" onchange="editSolo(\''+p.id+'\',this.value)">'+
    '<button class="danger smallbtn" onclick="removeSolo(\''+p.id+'\')">✕</button></div>'+photoBtns(key)}).join('')
   :'<p class="small">No standalone singles players yet.</p>'}
