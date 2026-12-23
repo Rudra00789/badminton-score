@@ -471,6 +471,7 @@ body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max
   <button class="secondary" style="width:100%;margin-top:12px" onclick="addManualResult()">Add result (admin PIN)</button></div>
 </section>
 <section id="tab-teams" class="hidden">
+ <div class="card" id="teamVisibilityCard"></div>
  <div class="card" id="syncCard"></div>
  <div class="card" id="adminUnlockCard"><h3 style="margin:2px 0">🛡️ Admins</h3>
   <p class="small" id="adminModeStatus"></p>
@@ -556,8 +557,50 @@ function defaultState(){return{teams:[
  {id:uid(),name:'Team C',color:COLORS[2],players:['Player 5','Player 6']}],
  solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',setupKind:'teams',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0,tombstones:{matchIds:[],clearedBefore:0,resetAt:0},session:null,admins:{primaryName:'',secondName:'',primaryKey:'',secondKey:''},adminLog:[]}}
 var state=load();
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));
- if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.customChallenges=s.customChallenges||[];s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.setupKind=s.setupKind||'teams';s.tombstones=s.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};s.admins=s.admins||{primaryName:'',secondName:''};s.session=s.session||null;s.adminLog=s.adminLog||[];s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
+function normalizeState(s){
+ if(!s||typeof s!=='object')return null;
+ s.teams=Array.isArray(s.teams)?s.teams:[];
+ s.teams=s.teams.filter(function(t){return t&&typeof t==='object'}).map(function(t,i){
+  var players=Array.isArray(t.players)?t.players:[];
+  players=players.map(function(x){return typeof x==='string'?x:(x&&x.name?String(x.name):'')}).filter(Boolean);
+  while(players.length<2)players.push('Player '+(players.length+1));
+  return Object.assign({},t,{id:t.id||uid(),name:String(t.name||('Team '+(i+1))),players:players.slice(0,2),
+   playerKeys:Array.isArray(t.playerKeys)&&t.playerKeys.length>=2?t.playerKeys.slice(0,2):t.playerKeys,
+   color:COLORS[i%COLORS.length]})});
+ s.solo=Array.isArray(s.solo)?s.solo.filter(function(x){return x&&(typeof x==='string'||x.name)}).map(function(x){return typeof x==='string'?{id:uid(),name:x}:{id:x.id||uid(),name:String(x.name)}}):[];
+ s.photos=s.photos&&typeof s.photos==='object'?s.photos:{};
+ s.matches=Array.isArray(s.matches)?s.matches:[];
+ s.customChallenges=Array.isArray(s.customChallenges)?s.customChallenges:[];
+ s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.setupKind=s.setupKind||'teams';
+ s.mode=s.mode||'doubles';s.target=s.target||21;
+ s.tombstones=s.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
+ s.tombstones.matchIds=Array.isArray(s.tombstones.matchIds)?s.tombstones.matchIds:[];
+ s.admins=s.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};
+ s.session=s.session||null;s.adminLog=Array.isArray(s.adminLog)?s.adminLog:[];
+ // Recover teams from match snapshots if team list was lost/corrupt; never discard other data.
+ if(s.teams.length<2&&s.matches.length){
+  var seen={};s.teams.forEach(function(t){seen[t.id]=1});
+  s.matches.forEach(function(m){[m&&m.A,m&&m.B].forEach(function(side){
+   if(!side||m.mode==='singles')return;
+   var id=side.key||side.id;if(!id||seen[id])return;
+   var ps=Array.isArray(side.players)?side.players.map(function(x){return typeof x==='string'?x:(x&&x.name||'')}).filter(Boolean):[];
+   if(ps.length<2)return;seen[id]=1;
+   s.teams.push({id:id,name:String(side.name||('Team '+(s.teams.length+1))),players:ps.slice(0,2),
+    playerKeys:side.players.map(function(x){return x&&x.key}).filter(Boolean),color:COLORS[s.teams.length%COLORS.length],active:true})})})}
+ return s}
+function isPlaceholderState(s){
+ if(!s||!Array.isArray(s.teams)||s.teams.length!==3||(s.matches&&s.matches.length))return false;
+ var names=s.teams.map(function(t){return t.name}).join('|');
+ var players=s.teams.map(function(t){return (t.players||[]).join('&')}).join('|');
+ return names==='Team A|Team B|Team C'&&players==='Player 1&Player 2|Player 3&Player 4|Player 5&Player 6'}
+function load(){
+ var keys=[KEY,'badmintonScoreV2','badmintonScoreV1','badmintonScore','smashLogState','smashLogV3'];
+ for(var i=0;i<keys.length;i++){try{var raw=localStorage.getItem(keys[i]);if(!raw)continue;
+  var s=normalizeState(JSON.parse(raw));
+  if(s&&(s.teams.length>=2||s.matches.length||s.solo.length)){
+   if(s.teams.length<2){var d=defaultState();s.teams=d.teams}
+   if(keys[i]!==KEY){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+   return s}}catch(e){}}
  return defaultState()}
 function save(){if(!(window.sync&&sync.applying)){state._v=(state._v||0)+1;state._updatedAt=Date.now();state._device=deviceId}
  try{localStorage.setItem(KEY,JSON.stringify(state))}
@@ -610,6 +653,11 @@ function renderSetup(){
  document.getElementById('labA').textContent=state.mode==='singles'?'Player 1':'Team 1';
  document.getElementById('labB').textContent=state.mode==='singles'?'Player 2':'Team 2';
  var opts=sideOptions();
+ var _arch=state.teams.filter(function(t){return t.active===false});
+ var _note=document.getElementById('archivedSetupNote');
+ if(!_note){_note=document.createElement('p');_note.id='archivedSetupNote';_note.className='small';
+  var _wrap=document.getElementById('setupKindWrap');if(_wrap&&_wrap.parentNode)_wrap.parentNode.insertBefore(_note,_wrap.nextSibling)}
+ if(_note)_note.innerHTML=(state.mode==='doubles'&&_arch.length)?('Archived teams not in setup: '+_arch.map(function(t){return esc(t.name)}).join(', ')+'. <button class="secondary smallbtn" onclick="showTab(\'teams\')">Reactivate in Teams</button>'):'';
  ['selA','selB'].forEach(function(id,idx){var el=document.getElementById(id),cur=el.value;
   el.innerHTML=opts.map(function(o){return '<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>'}).join('');
   var ok=opts.some(function(o){return o.value===cur});
@@ -1129,7 +1177,21 @@ function photoBtns(key){
  return '<div class="pbtns"><button class="secondary smallbtn" onclick="pickPhoto(\''+key+'\')">📷 '+
   (state.photos[key]?'Replace photo':'Add photo')+'</button>'+
   (state.photos[key]?'<button class="danger smallbtn" onclick="removePhoto(\''+key+'\')">Remove</button>':'')+'</div>'}
-function renderTeams(){
+function renderTeamVisibility(){
+ var el=document.getElementById('teamVisibilityCard');if(!el)return;
+ var active=state.teams.filter(function(t){return t.active!==false});
+ var archived=state.teams.filter(function(t){return t.active===false});
+ var room=(window.sync&&sync.room)||localStorage.getItem('badmintonRoom')||'';
+ var placeholder=isPlaceholderState(state);
+ var names=state.teams.map(function(t){return esc(t.name)+' ('+esc((t.players||[]).join(' & '))+')'+(t.active===false?' · archived':'')}).join('<br>');
+ el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3>'+
+  '<p class="small" style="margin:6px 0"><b>'+state.teams.length+' teams · '+allPlayers().length+' players</b> · '+active.length+' active'+(archived.length?' · '+archived.length+' archived (shown below, tap Reactivate to use again)':'')+'</p>'+
+  '<p class="small" style="margin:6px 0">'+names+'</p>'+
+  (placeholder&&!room?'<p class="small"><b>These are starter teams, only on this phone/browser.</b> Your real teams are not deleted — this web address has separate storage from Muse and from any old link. Join the <b>same room code</b> used in Muse/Android in Online sync below and your teams, players, photos and history will restore here. Do not create a new room if you already have one.</p>':
+   !room?'<p class="small"><b>Sync is off on this device.</b> These teams are saved only here. To see the same teams in Muse, Android and web, join the same room code on all three (Online sync below).</p>':
+   '<p class="small">Room <b>'+esc(room)+'</b> is joined on this device. Teams sync to Muse/Android/web when they join this same code.</p>')+
+  '<button class="secondary" style="width:100%;margin-top:8px" onclick="document.getElementById(\'teamList\').scrollIntoView({behavior:\'smooth\'})">View / edit teams below ↓</button>'}
+function renderTeams(){renderTeamVisibility();
  document.getElementById('teamList').innerHTML=state.teams.map(function(t,i){
   return '<div class="card"><div class="teamhead"><span class="dot" style="background:'+t.color+'"></span>'+
   '<b>Team '+(i+1)+'</b>'+(t.active===false?' <span class="chip">inactive / archived</span>':' <span class="chip on">active</span>')+'</div>'+
@@ -1957,7 +2019,7 @@ render();
 <script>
 /* ===== Online sync (Nostr relays, room code = shared secret) ===== */
 var SYNC_RELAYS=['wss://nos.lol','wss://relay.primal.net','wss://relay.damus.io'];
-var sync={room:localStorage.getItem('badmintonRoom')||'',sk:null,pk:null,conv:null,sockets:[],connected:0,timer:null,applying:false,lastPubHash:'',photoHashes:{},status:'off'};
+var sync={room:localStorage.getItem('badmintonRoom')||'',sk:null,pk:null,conv:null,sockets:[],connected:0,timer:null,applying:false,lastPubHash:'',photoHashes:{},status:'off',awaitingRemote:false,joinedAt:0,receivedRemote:false};
 var deviceId=localStorage.getItem('badmintonDevice')||('dev'+Math.random().toString(36).slice(2,10));
 localStorage.setItem('badmintonDevice',deviceId);
 function setSyncStatus(s){sync.status=s;var el=document.getElementById('syncStatus');
@@ -1999,6 +2061,13 @@ function leaveRoom(){sync.sockets.forEach(function(ws){try{ws.close()}catch(e){}
  setSyncStatus('⚪ Sync off');renderSyncCard()}
 function joinRoom(code,isNew){
  sync.room=code;localStorage.setItem('badmintonRoom',code);
+ sync.awaitingRemote=!isNew;sync.receivedRemote=false;sync.joinedAt=Date.now();
+ // Safety: an existing room may hold the real teams. Do not publish this
+ // device's starter/default state over it before the room state arrives.
+ if(!isNew)setTimeout(function(){if(sync.room===code&&sync.awaitingRemote&&!sync.receivedRemote){
+  sync.awaitingRemote=false;
+  if(isPlaceholderState(state))setSyncStatus('🟡 Room joined — no room data received yet. Check the code is the same as Muse/Android; starter teams have NOT overwritten the room.');
+ }},15000);
  setSyncStatus('🟡 Connecting…');renderSyncCard();
  sha256Hex('badminton-room-v1:'+code).then(function(hex){
   sync.sk=hexToBytes(hex);
@@ -2039,6 +2108,7 @@ function stateForSync(){var copy=JSON.parse(JSON.stringify(state));
  copy.photoKeys=Object.keys(copy.photos||{});copy.photos={};return copy}
 function publishState(force){
  if(!sync.room||!sync.sk||sync.applying)return;
+ if(sync.awaitingRemote&&!sync.receivedRemote&&isPlaceholderState(state))return;
  var payload=stateForSync();
  var text=JSON.stringify(payload);
  if(!force&&text===sync.lastPubHash)return;
@@ -2060,7 +2130,8 @@ function handleSyncEvent(ev){
  try{
   var plain=decryptText(ev.content);
   if(dTag==='badminton-state-v1'){
-   var remote=JSON.parse(plain);
+   var remote=normalizeState(JSON.parse(plain));if(!remote)return;
+   sync.receivedRemote=true;sync.awaitingRemote=false;
    var rT=remote._updatedAt||0,lT=state._updatedAt||0;
    var rV=remote._v||0,lV=state._v||0;
    if(remote._device===deviceId)return;
@@ -2081,10 +2152,11 @@ function handleSyncEvent(ev){
    remote.tombstones=merged;
    var _logById={};(state.adminLog||[]).concat(remote.adminLog||[]).forEach(function(e){if(e&&e.id)_logById[e.id]=e});
    remote.adminLog=Object.values(_logById).sort(function(a,b){return new Date(b.at)-new Date(a.at)}).slice(0,300);
-   if(rT>lT||(rT===lT&&rV>lV)||remoteHadDeleted){
+   if(rT>lT||(rT===lT&&rV>lV)||remoteHadDeleted||(isPlaceholderState(state)&&!isPlaceholderState(remote))||(state.teams.length<2&&remote.teams.length>=2)){
     var keepPhotos=state.photos||{};
+    try{if(!isPlaceholderState(state))localStorage.setItem('smashLogBackupBeforeSync',JSON.stringify({at:Date.now(),state:state}))}catch(e){}
     sync.applying=true;
-    state=remote;state.photos=keepPhotos;state.customChallenges=state.customChallenges||[];state.rankMode=state.rankMode||'wins';state.minMatches=state.minMatches||0;state.setupKind=state.setupKind||'teams';state.admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};state.tombstones=merged;
+    state=remote;if(state.teams.length<2)state.teams=defaultState().teams;state.photos=keepPhotos;state.customChallenges=state.customChallenges||[];state.rankMode=state.rankMode||'wins';state.minMatches=state.minMatches||0;state.setupKind=state.setupKind||'teams';state.admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};state.tombstones=merged;
     // drop photos no longer in room state
     if(remote.photoKeys){Object.keys(state.photos).forEach(function(k){
       if(remote.photoKeys.indexOf(k)<0)delete state.photos[k]})}
@@ -2116,7 +2188,7 @@ function renderSyncCard(){var el=document.getElementById('syncCard');if(!el)retu
    '<label>Or join with a friend\'s room code</label>'+
    '<input id="roomCode" placeholder="SMASH-XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters">'+
    '<button class="secondary" style="width:100%;margin-top:10px" onclick="joinRoomFromInput()">Join room</button>'+
-   '<p class="small">Live score, teams, photos, table and history sync to everyone in the room — Android, iPhone and web.</p>';
+   '<p class="small">Live score, teams, photos, table and history sync to everyone in the room — Android, iPhone and web. <b>If teams look missing here but show in Muse, join the same room code here — do not create a new room.</b> Each web address/browser keeps separate storage until joined.</p>';
  }}
 function copyRoomCode(){var t='Join my Smash Log sync room: '+sync.room;
  if(window.Android&&Android.shareText)Android.shareText(t);
