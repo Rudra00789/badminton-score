@@ -1220,6 +1220,7 @@ function renderTeamVisibility(){
   (placeholder&&!room?'<p class="small"><b>These are starter teams, only on this phone/browser.</b> Your real teams are not deleted — this web address has separate storage from Muse and from any old link. Join the <b>same room code</b> used in Muse/Android in Online sync below and your teams, players, photos and history will restore here. Do not create a new room if you already have one.</p>':
    !room?'<p class="small"><b>Sync is off on this device.</b> These teams are saved only here. To see the same teams in Muse, Android and web, join the same room code on all three (Online sync below).</p>':
    '<p class="small">Room <b>'+esc(room)+'</b> is joined on this device. Teams sync to Muse/Android/web when they join this same code.</p>')+
+  ((window.sync&&sync.pendingRemote)?'<button style="width:100%;margin-top:8px" onclick="useRoomTeams()">👥 Use room teams ('+sync.pendingRemote.teams.length+' teams received)</button>':'')+
   (room&&window.refreshRoom?'<button style="width:100%;margin-top:8px" onclick="refreshRoom()">↻ Refresh room — load room teams</button>':'')+
   '<button class="secondary" style="width:100%;margin-top:8px" onclick="document.getElementById(\'teamList\').scrollIntoView({behavior:\'smooth\'})">View / edit teams below ↓</button>'}
 function renderTeams(){renderTeamVisibility();
@@ -2041,7 +2042,7 @@ function renderDashboard(){
   '<p class="small" style="margin:4px 0 0">'+(room?esc(window.sync?sync.status:'')+'<br>'+state.teams.length+' teams on this device: '+esc(state.teams.map(function(t){return t.name}).join(', '))+'. If teams look wrong, Teams → Refresh room.':'Create or join a room in Teams to sync with the Android app and iPhone link.')+'</p></div>';
 }
 
-function render(){renderDailySummaries();renderDashboard();renderAdminLog();renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
+function render(){[renderDailySummaries,renderDashboard,renderAdminLog,renderSetup,renderLive,renderTable,renderHistory,renderTeams,renderStats,renderPinStatus,applyAdminVisibility].forEach(function(f){try{f()}catch(e){console.error('render',f.name,e)}});
  var rw=document.getElementById('rankWins'),rp=document.getElementById('rankPoints'),mm=document.getElementById('minMatchesSel');
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
@@ -2051,6 +2052,10 @@ render();
 /* ===== Online sync (Nostr relays, room code = shared secret) ===== */
 var SYNC_RELAYS=['wss://nos.lol','wss://relay.primal.net','wss://relay.damus.io'];
 var sync={room:localStorage.getItem('badmintonRoom')||'',sk:null,pk:null,conv:null,sockets:[],connected:0,timer:null,applying:false,lastPubHash:'',photoHashes:{},status:'off',awaitingRemote:false,joinedAt:0,receivedRemote:false,forceApply:false,events:0,decryptErrors:0,eose:0,lastRemoteAt:0,lastRemoteTeams:-1,lastApplyNote:'',pendingRemote:null,subSeq:0};
+sync.seenEvents={};sync.cardKey='';
+function savePendingRemote(){try{if(sync.pendingRemote)localStorage.setItem('smashLogPendingRemote',JSON.stringify({room:sync.room,at:Date.now(),state:sync.pendingRemote}));else localStorage.removeItem('smashLogPendingRemote')}catch(e){}}
+function restorePendingRemote(){try{var x=JSON.parse(localStorage.getItem('smashLogPendingRemote')||'null');if(x&&x.room===sync.room&&x.state){sync.pendingRemote=normalizeState(x.state);sync.lastRemoteTeams=sync.pendingRemote.teams.length;sync.lastApplyNote='Room teams received ('+sync.pendingRemote.teams.length+' teams) — tap Use room teams to load them.'}}catch(e){}}
+function stateSig(x){try{return JSON.stringify({t:(x.teams||[]).map(function(t){return[t.id,t.name,t.players,t.active]}),m:(x.matches||[]).map(function(m){return m.id}),u:x._updatedAt||0,v:x._v||0})}catch(e){return ''}}
 var deviceId=localStorage.getItem('badmintonDevice')||('dev'+Math.random().toString(36).slice(2,10));
 localStorage.setItem('badmintonDevice',deviceId);
 function setSyncStatus(s){sync.status=s;var el=document.getElementById('syncStatus');
@@ -2106,7 +2111,7 @@ function joinRoom(code,isNew){
  sync.room=code;localStorage.setItem('badmintonRoom',code);
  sync.awaitingRemote=!isNew;sync.receivedRemote=false;sync.joinedAt=Date.now();
  sync.forceApply=!isNew;sync.joinedExisting=!isNew;sync.events=0;sync.decryptErrors=0;sync.eose=0;
- sync.lastRemoteAt=0;sync.lastRemoteTeams=-1;sync.pendingRemote=null;
+ sync.lastRemoteAt=0;sync.lastRemoteTeams=-1;sync.pendingRemote=null;sync.seenEvents={};restorePendingRemote();
  sync.lastApplyNote=isNew?'':'Joining existing room — room teams will replace starter teams on this device.';
  // Safety: an existing room holds the real teams. NEVER publish this
  // device's state over it before the room state arrives, and never publish
@@ -2125,7 +2130,7 @@ function joinRoom(code,isNew){
 function refreshRoom(){
  if(!sync.room)return;
  sync.forceApply=true;sync.awaitingRemote=true;sync.receivedRemote=false;
- sync.events=0;sync.eose=0;sync.lastApplyNote='Refreshing — rejoining relays and forcing room teams to apply…';
+ sync.events=0;sync.eose=0;sync.seenEvents={};sync.lastApplyNote='Refreshing — rejoining relays and forcing room teams to apply…';
  setSyncStatus('🟡 Refreshing room…');renderSyncCard();
  if(sync.sk&&sync.pk){connectRelays(false)}
  else joinRoom(sync.room,false);
@@ -2133,9 +2138,16 @@ function refreshRoom(){
   setSyncStatus('🟡 Still no room data. Open Muse/Android in this same room so it publishes its teams, then tap Refresh room again.');
   renderSyncCard()}},12000)}
 function useRoomTeams(){
- if(!sync.pendingRemote){refreshRoom();return}
- applyRemoteState(sync.pendingRemote,'Room teams applied by you ('+sync.pendingRemote.teams.length+' teams).');
- sync.pendingRemote=null;renderSyncCard()}
+ if(!sync.pendingRemote){restorePendingRemote()}
+ if(!sync.pendingRemote){sync.lastApplyNote='No room teams waiting on this device — refreshing room now.';refreshRoom();return}
+ var remote=normalizeState(JSON.parse(JSON.stringify(sync.pendingRemote)));
+ var count=remote.teams.length;
+ sync.pendingRemote=null;savePendingRemote();
+ try{applyRemoteState(remote,'✅ Room teams applied by you: '+count+' teams · '+remote.teams.map(function(t){return t.name+' ('+t.players.join(' & ')+')'}).join(', '),true)}
+ catch(e){console.error('useRoomTeams',e);sync.pendingRemote=remote;savePendingRemote();
+  sync.lastApplyNote='⚠️ Could not apply room teams: '+(e&&e.message||e)+'. Tap Use room teams again, or Refresh room.';
+  setSyncStatus('🔴 Room teams apply failed — tap Use room teams again')}
+ render();renderSyncCard()}
 function connectRelays(isNew){
  sync.sockets.forEach(function(ws){try{ws.close()}catch(e){}});
  sync.sockets=[];sync.connected=0;
@@ -2190,25 +2202,35 @@ function publishState(force){
 }
 function scheduleSync(){if(!sync.room)return;
  clearTimeout(sync.timer);sync.timer=setTimeout(function(){publishState(false)},450)}
-function applyRemoteState(remote,note){
+function applyRemoteState(remote,note,publishAfter){
+ remote=normalizeState(JSON.parse(JSON.stringify(remote)));
  var keepPhotos=state.photos||{};
+ var keepLog=state.adminLog||[];
  try{localStorage.setItem('smashLogBackupBeforeSync',JSON.stringify({at:Date.now(),state:state}))}catch(e){}
  sync.applying=true;
  state=remote;if(state.teams.length<2)state.teams=defaultState().teams;
- state.photos=keepPhotos;state.customChallenges=state.customChallenges||[];
+ state.photos=Object.assign({},keepPhotos,state.photos||{});state.customChallenges=state.customChallenges||[];
+ var _lb={};keepLog.concat(state.adminLog||[]).forEach(function(e){if(e&&e.id)_lb[e.id]=e});state.adminLog=Object.values(_lb).sort(function(a,b){return new Date(b.at)-new Date(a.at)}).slice(0,300);
  state.rankMode=state.rankMode||'wins';state.minMatches=state.minMatches||0;
  state.setupKind=state.setupKind||'teams';
  state.admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};
- if(remote.photoKeys){Object.keys(state.photos).forEach(function(k){
-   if(remote.photoKeys.indexOf(k)<0)delete state.photos[k]})}
+ if(remote.photoKeys&&remote.photoKeys.length){Object.keys(state.photos).forEach(function(k){
+   if(remote.photoKeys.indexOf(k)<0&&keepPhotos[k]!==state.photos[k])delete state.photos[k]})}
+ // Adopted room state becomes this device's newest state, so duplicate
+ // relay copies cannot re-pend it and reload keeps the room teams.
+ state._updatedAt=Math.max(Date.now(),(remote._updatedAt||0)+1);
+ state._v=(Math.max(state._v||0,remote._v||0)+1);state._device=deviceId;state._appliedRemoteAt=remote._updatedAt||Date.now();
+ sync.pendingRemote=null;savePendingRemote();sync.receivedRemote=true;
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
  sync.applying=false;sync.forceApply=false;sync.awaitingRemote=false;
  sync.lastApplyNote=note||('Room teams applied: '+state.teams.length+' teams · '+
   state.teams.map(function(t){return t.name+' ('+t.players.join(' & ')+')'}).join(', '));
  render();setSyncStatus('🟢 Synced · room '+sync.room+' · '+state.teams.length+' teams');
- renderSyncCard()}
+ renderSyncCard();
+ if(publishAfter&&!isStarterTeams(state))setTimeout(function(){publishState(true)},60)}
 function handleSyncEvent(ev){
  if(!ev||ev.pubkey!==sync.pk)return;
+ if(ev.id&&sync.seenEvents[ev.id])return;if(ev.id)sync.seenEvents[ev.id]=1;
  sync.events++;
  var dTag='';(ev.tags||[]).forEach(function(t){if(t[0]==='d')dTag=t[1]});
  try{
@@ -2220,6 +2242,10 @@ function handleSyncEvent(ev){
     sync.lastApplyNote='Own published state confirmed on relays ('+remote.teams.length+' teams).';
     setSyncStatus(sync.status);return}
    sync.receivedRemote=true;
+   if(stateSig(remote)===stateSig(state)||(remote._updatedAt&&remote._updatedAt<= (state._appliedRemoteAt||0))){
+    sync.pendingRemote=null;savePendingRemote();sync.awaitingRemote=false;
+    sync.lastApplyNote='Room teams already on this device ('+state.teams.length+' teams).';
+    setSyncStatus('🟢 Synced · room '+sync.room+' · '+state.teams.length+' teams');renderSyncCard();return}
    var rT=remote._updatedAt||0,lT=state._updatedAt||0;
    var rV=remote._v||0,lV=state._v||0;
    var localTomb=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
@@ -2246,7 +2272,7 @@ function handleSyncEvent(ev){
     if(remoteHadDeleted)scheduleSync();
    }else{
     // Never silently drop room teams: keep them one tap away.
-    sync.pendingRemote=remote;sync.awaitingRemote=false;
+    sync.pendingRemote=remote;savePendingRemote();sync.awaitingRemote=false;
     sync.lastApplyNote='Room state received ('+remote.teams.length+' teams: '+
      remote.teams.map(function(t){return t.name}).join(', ')+
      ') but this device has newer local changes, so it was not auto-applied. Tap "Use room teams" to load them.';
@@ -2262,6 +2288,11 @@ function handleSyncEvent(ev){
  }catch(e){sync.decryptErrors++;setSyncStatus(sync.status)}
 }
 function renderSyncCard(){var el=document.getElementById('syncCard');if(!el)return;
+ var _key=sync.room+'|'+(sync.pendingRemote?sync.pendingRemote.teams.length+':'+sync.pendingRemote.teams.map(function(t){return t.name}).join(','):'');
+ if(el.dataset.cardKey===_key&&document.getElementById('syncStatus')){
+  document.getElementById('syncStatus').textContent=sync.status;
+  var _d=document.getElementById('syncDiag');if(_d)_d.innerHTML=syncDiagHTML();return}
+ el.dataset.cardKey=_key;
  if(sync.room){
   el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3>'+
    '<p class="small" id="syncStatus">'+esc(sync.status)+'</p>'+
@@ -2286,7 +2317,7 @@ function copyRoomCode(){var t='Join my Smash Log sync room: '+sync.room;
  else if(navigator.share)navigator.share({text:t});
  else if(navigator.clipboard){navigator.clipboard.writeText(sync.room);alert('Room code copied')}}
 // init sync after app render
-renderSyncCard();
+restorePendingRemote();renderSyncCard();renderTeams();
 if(sync.room){var rc=document.getElementById('roomCode');joinRoom(sync.room,false)}
 else setSyncStatus('⚪ Sync off');
 </script>
