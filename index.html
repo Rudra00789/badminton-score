@@ -102,6 +102,83 @@ nav button.on{color:var(--accent)}
 .dashscore{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;line-height:1;text-align:center}
 @media(max-width:420px){nav button{font-size:11px;padding:9px 1px 7px}}
 @media(max-width:420px){.panel{min-height:320px}.pbtns{margin-left:0}.scorerrow .spts{font-size:38px}}
+
+/* ===== v2.8 Muse-match decongestion: single column, roomy cards ===== */
+html,body{overflow-x:hidden}
+body{background:linear-gradient(180deg,#062018 0,#0a2a21 220px);font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:8;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--border);min-height:56px}
+#syncPill{font-size:13px;line-height:1.3;white-space:normal}
+header button.secondary{font-size:15px;min-height:44px;padding:10px 14px;border-radius:999px;background:var(--surface);flex:none}
+main{max-width:680px;padding:20px 16px calc(108px + env(safe-area-inset-bottom))}
+.pageh1{font-size:36px;margin:2px 0 18px;white-space:nowrap}
+.card,.dashcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.card h3,.dashcard h3{font-size:27px;line-height:1.05;margin:0 0 12px}
+.small{font-size:14px;line-height:1.55}
+label{font-size:13px;margin:18px 0 8px}
+select,input{min-height:54px;padding:13px 14px;border-radius:14px;border:1px solid var(--border)}
+button{min-height:54px;padding:14px 18px;font-size:22px;border-radius:16px;line-height:1.05}
+button.smallbtn{min-height:44px;padding:10px 16px;font-size:14px}
+.row{flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{text-align:center;min-height:58px;padding:13px 10px;font-size:23px;border-radius:16px;background:var(--bg-deep);border:1px solid var(--border);overflow-wrap:break-word}
+.seg button.on{background:var(--accent);border-color:var(--accent)}
+.tabletoggle{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px;border-radius:18px;background:var(--surface);border:1px solid var(--border);scrollbar-width:none;margin-bottom:16px}
+.tabletoggle::-webkit-scrollbar{display:none}
+.tabletoggle button{flex:1 0 auto;min-height:50px;padding:11px 14px;font-size:19px;white-space:nowrap;border:0;background:transparent}
+.tabletoggle button.on{background:var(--accent)}
+.dashgrid{display:grid;grid-template-columns:1fr;gap:0}
+.dashfull{grid-column:auto}
+.dashrow{padding:12px 0;gap:12px}
+.dashscore{font-size:40px;margin:10px 0}
+#tab-dashboard .row{margin-top:2px}
+#tab-dashboard .row button{flex:1 1 100%}
+.statgrid{gap:10px;margin:12px 0}
+.statbox{border-radius:16px;padding:16px 8px;border:1px solid var(--border)}
+.statbox b{font-size:32px}
+.scorewrap{grid-template-columns:1fr;gap:14px;margin-top:14px}
+.panel{min-height:0;padding:22px 18px;border-radius:24px;justify-content:flex-start}
+.panel .tname{font-size:34px;margin-top:10px}
+.panel .players{font-size:15px;margin-top:4px}
+.panel .score{font-size:clamp(92px,28vw,128px);margin:2px 0}
+.panel .serve{min-height:28px}
+.badge{padding:5px 13px;font-size:12px}
+.scorerrow{min-height:72px;padding:12px 14px;margin-top:10px;border-radius:18px;gap:12px}
+.scorerrow .sname{font-size:19px}
+.scorerrow .sname .small{font-size:13px}
+.scorerrow .spts{font-size:52px;min-width:52px}
+.banner{font-size:23px;margin:6px 0 2px}
+.tablewrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.tablewrap table{min-width:440px}
+table{font-size:15px}
+th,td{padding:13px 7px}
+.tablewrap td:first-child{min-width:140px}
+.hist{padding:16px 0;flex-wrap:wrap;align-items:flex-start}
+.hist .vsavatars{flex:1 1 240px;min-width:0;align-items:flex-start}
+.hist>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;font-size:13px;margin:3px}
+.prog{height:12px;margin:10px 0}
+.prow{gap:12px;margin-top:14px}
+.prow input{min-width:0}
+.pbtns{margin:10px 0 4px 64px;gap:8px}
+.teamhead{font-size:19px;flex-wrap:wrap}
+nav{background:rgba(6,32,24,.97);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav button{min-height:62px;padding:8px 1px 6px;font-size:12px;position:relative;border-radius:14px;gap:3px;white-space:nowrap}
+nav button .nic{line-height:0}nav button .nic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button.on .nic svg{stroke-width:2.4}#liveDot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--danger)}
+nav button.on{background:var(--surface2);color:var(--accent)}
+.bigwin{font-size:42px;line-height:1.05}
+@media(min-width:700px){
+ .dashgrid{grid-template-columns:1fr 1fr;gap:16px}
+ .dashcard{margin:0}.dashfull{grid-column:1/-1}
+ .scorewrap{grid-template-columns:1fr 1fr}
+ #tab-dashboard .row button{flex:1 1 200px}
+}
+@media(max-width:430px){
+ main{padding-left:14px;padding-right:14px}
+ .card,.dashcard{padding:16px}
+ .pageh1{font-size:34px}
+ .seg button{font-size:21px}
+ nav button{font-size:11px}
+}
 </style></head><body>
 <header onclick="showTab('teams')"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div><button class="secondary" onclick="event.stopPropagation();shareSummary()">Share</button></header>
 <main>
@@ -127,8 +204,11 @@ nav button.on{color:var(--accent)}
    <p class="small" id="waitingInfo"></p>
   </div>
   <label>Points</label>
-  <div class="seg"><button id="t15" onclick="setTarget(15)">15 points</button>
-  <button id="t21" class="on" onclick="setTarget(21)">21 points</button></div>
+  <div class="seg"><button id="t21" class="on" onclick="setTarget(21)">21 points</button>
+  <button id="t15" onclick="setTarget(15)">15 points</button></div>
+  <label>First serve</label>
+  <div class="seg"><button id="fsA" class="on" onclick="setFirstServe('A')">Side A</button>
+  <button id="fsB" onclick="setFirstServe('B')">Side B</button></div>
   <p class="small">Deuce rule: at 14–14 / 20–20, first to score <b>2 points in a row</b> wins. No cap.</p>
   <button style="width:100%" onclick="startMatch()">▶ Start match</button>
  </div>
@@ -176,9 +256,9 @@ nav button.on{color:var(--accent)}
   <p class="small">Primary ranking across partners and weeks. Combined singles + doubles per player. PF = points for, PA = points against.</p></div>
 </section>
 
-<section id="tab-stats" class="hidden"><h1 class="pageh1">Smash Log Stats</h1>
+<section id="tab-stats" class="hidden"><h1 class="pageh1">League</h1>
  <div class="seg tabletoggle" role="tablist" aria-label="Stats type">
-  <button id="st-profiles" class="on" onclick="setStatsView('profiles')">👤 Profiles</button>
+  <button id="st-profiles" class="on" onclick="setStatsView('profiles')">👤 Players</button>
   <button id="st-boards" onclick="setStatsView('boards')">📅 Boards</button>
   <button id="st-badges" onclick="setStatsView('badges')">🏅 Badges</button>
   <button id="st-reports" onclick="setStatsView('reports')">📊 Reports</button>
@@ -309,12 +389,12 @@ nav button.on{color:var(--accent)}
 </section>
 </main>
 <nav>
- <button id="nav-dashboard" class="on" onclick="showTab('dashboard')">🏠 Home</button>
- <button id="nav-match" onclick="showTab('match')">🏸 Match</button>
- <button id="nav-table" onclick="showTab('table')">🏆 Table</button>
- <button id="nav-stats" onclick="showTab('stats')">📊 Stats</button>
- <button id="nav-history" onclick="showTab('history')">🗓 History</button>
- <button id="nav-teams" onclick="showTab('teams')">👥 Teams</button>
+ <button id="nav-dashboard" class="on" onclick="showTab('dashboard')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span>Home</span></button>
+ <button id="nav-match" onclick="showTab('match')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 17.5 21 11V3h-3L6.5 14.5"/><path d="m5 14-4 4"/><path d="m7 17-3 3"/></svg></span><span>Match</span><span id="liveDot" class="hidden"></span></button>
+ <button id="nav-table" onclick="showTab('table')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span><span>Table</span></button>
+ <button id="nav-stats" onclick="showTab('stats')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span>League</span></button>
+ <button id="nav-history" onclick="showTab('history')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><span>History</span></button>
+ <button id="nav-teams" onclick="showTab('teams')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Teams</span></button>
 </nav>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
 <script>
@@ -366,6 +446,7 @@ function showTab(t){['dashboard','match','table','stats','history','teams'].forE
  document.getElementById('tab-'+x).classList.toggle('hidden',x!==t);
  document.getElementById('nav-'+x).classList.toggle('on',x===t)});render()}
 function setTarget(t){state.target=t;save();renderSetup()}
+function setFirstServe(v){state.firstServe=v;save();renderSetup()}
 function setMode(m){state.mode=m;save();renderSetup()}
 function setSetupKind(k){state.setupKind=k;save();renderSetup()}
 function sideOptions(){return state.mode==='singles'
@@ -376,6 +457,8 @@ function activeTeams(){var a=state.teams.filter(function(t){return t.active!==fa
 function renderSetup(){
  document.getElementById('t15').classList.toggle('on',state.target===15);
  document.getElementById('t21').classList.toggle('on',state.target===21);
+ var fsA=document.getElementById('fsA'),fsB=document.getElementById('fsB');
+ if(fsA){fsA.classList.toggle('on',(state.firstServe||'A')==='A');fsB.classList.toggle('on',state.firstServe==='B')}
  document.getElementById('mSingles').classList.toggle('on',state.mode==='singles');
  document.getElementById('mDoubles').classList.toggle('on',state.mode==='doubles');
  document.getElementById('labA').textContent=state.mode==='singles'?'Player 1':'Team 1';
@@ -448,7 +531,7 @@ function startMatch(mode,aKey,bKey,target){
  var A=sideSnapshot(mode,aKey),B=sideSnapshot(mode,bKey);
  if(!A||!B){alert('Selection no longer exists');render();return}
  state.live={mode:mode,A:A,B:B,target:target||state.target,scoreA:0,scoreB:0,
-  serve:'A',deuce:false,streakTeam:null,streak:0,history:[],scorers:{},unknownA:0,unknownB:0,lastScorer:null};
+  serve:state.firstServe||'A',deuce:false,streakTeam:null,streak:0,history:[],scorers:{},unknownA:0,unknownB:0,lastScorer:null};
  state.lastFinished=null;save();render()}
 function point(side,scorerKey){var l=state.live;if(!l)return;
  l.scorers=l.scorers||{};l.unknownA=l.unknownA||0;l.unknownB=l.unknownB||0;
@@ -579,7 +662,7 @@ function panelHTML(S,score,side,l){
   scorerRows+
   '<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-top:8px">'+
   (l.mode==='doubles'?'Tap panel = quick unknown point':'Tap for point')+'</div>'}
-function renderLive(){var l=state.live;
+function renderLive(){var l=state.live;var ld=document.getElementById('liveDot');if(ld)ld.classList.toggle('hidden',!l);
  document.getElementById('setup').classList.toggle('hidden',!!l||!!state.lastFinished);
  document.getElementById('live').classList.toggle('hidden',!l);
  var fin=document.getElementById('finished');
@@ -1032,7 +1115,7 @@ function renderProfiles(){
     '<br>Best Defender uses team PA per match, because defence is shared by the pair.</p>'+
     '<h3 style="margin:10px 0 4px">Badges held</h3>'+
     (badgesFor(p.key).length?badgesFor(p.key).map(function(b){return '<span class="chip on">'+b.icon+' '+esc(b.name)+'</span>'}).join('')
-     :'<span class="small">No badge held yet — see Stats → Badges for current holders.</span>');
+     :'<span class="small">No badge held yet — see League → Badges for current holders.</span>');
   }else det.innerHTML='<p class="small">Pick a player above.</p>';
  }else det.innerHTML='<p class="small">Pick a player above.</p>';
  // H2H selects
@@ -1495,6 +1578,9 @@ function renderDashboard(){
    '<p class="small">Scores are only on this phone. Create or join a room in Teams to sync with friends.</p>';
  }
  el.innerHTML=
+  '<div class="row" style="margin-bottom:16px">'+
+  '<button onclick="showTab(\'match\')">▶ Start match</button>'+
+  '<button class="secondary" onclick="shareSummary()">📋 Copy summary</button></div>'+
   '<div class="dashgrid">'+
   '<div class="dashcard dashfull"><h3>🏸 '+(state.live?'Live match':'Next match')+'</h3>'+liveHTML+'</div>'+
   '<div class="dashcard"><h3>📅 Today</h3><div class="statgrid" style="grid-template-columns:repeat(3,1fr)">'+
@@ -1503,8 +1589,7 @@ function renderDashboard(){
    '<div class="statbox"><b>'+Object.keys(todayPlayers).length+'</b><span class="small">Players</span></div></div>'+
    (today.length?'<p class="small" style="margin:4px 0 0">Latest: '+matchLine(today[0])+'</p>'
     :'<p class="small" style="margin:4px 0 0">No matches today yet.</p>')+'</div>'+
-  '<div class="dashcard"><h3>☁️ Sync room</h3>'+syncHTML+
-   '<button class="secondary" style="width:100%" onclick="showTab(\'teams\')">Room settings</button></div>'+
+
   '<div class="dashcard dashfull"><h3>🏆 Top players</h3>'+
    dashTopRow('⭐ Overall',topOverall,topOverall?
      (topOverall.sw+topOverall.dw)+'W–'+((topOverall.sp+topOverall.dp)-(topOverall.sw+topOverall.dw))+'L · diff '+diffTxt(topOverall.pf,topOverall.pa):'')+
@@ -1516,10 +1601,9 @@ function renderDashboard(){
   '<div class="dashcard"><h3>🏅 Badge holders</h3>'+badgeHTML+'</div>'+
   '<div class="dashcard"><h3>🎯 Weekly challenges</h3>'+chHTML+'</div>'+
   '<div class="dashcard dashfull"><h3>🗓 Recent results</h3>'+recentHTML+'</div>'+
-  '</div>'+
-  '<div class="row" style="margin-top:12px">'+
-  '<button onclick="showTab(\'match\')">▶ Start match</button>'+
-  '<button class="secondary" onclick="shareSummary()">📋 Share summary</button></div>';
+  '<div class="dashcard dashfull"><h3>☁️ Sync room</h3>'+syncHTML+
+   '<button class="secondary" style="width:100%" onclick="showTab(\'teams\')">Room settings</button></div>'+
+  '</div>';
 }
 
 function render(){renderDashboard();renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
