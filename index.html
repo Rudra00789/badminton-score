@@ -300,6 +300,42 @@ body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max
 .livecontrols button.dangerbtn{color:var(--danger)}
 .livehint{display:none}
 @media(max-width:639px){.hideSm{display:none}}
+
+/* ===== v3.5 minimal scale/overflow correction only (UI freeze) =====
+   Same layout, sections, colours and order. Only type/spacing scale
+   down to Muse-app size at phone width and toggle labels fit. */
+body{font-size:15px;line-height:1.42}
+main{padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+.pageh1{font-size:30px}
+.card,.dashcard{padding:12px 14px;margin:0 0 10px;border-radius:14px}
+.card h3,.dashcard h3{font-size:20px;margin:0 0 6px}
+.eyebrow{font-size:15px;margin:18px 0 6px}
+.small{font-size:13px;line-height:1.45}
+label{font-size:11px;margin:12px 0 4px}
+select,input{min-height:44px;padding:9px 12px;border-radius:11px}
+button{min-height:44px;padding:10px 14px;font-size:18px;border-radius:13px}
+button.smallbtn{min-height:44px;padding:8px 14px;font-size:13px}
+.seg button{font-size:19px;min-height:52px;padding:10px 12px}
+.tabletoggle{overflow:hidden}
+.seg.tabletoggle button,.tabletoggle button{font-size:15px;flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:break-word;text-align:center;padding:9px 6px;min-height:44px;line-height:1.1}
+.pickcard{padding:10px 12px;gap:10px;min-height:56px;border-radius:14px}
+.pickcard .pname{font-size:20px}
+.tile{padding:10px 2px;border-radius:14px}.tile b{font-size:26px}
+.statbox{padding:12px 6px}.statbox b{font-size:26px}
+.dashscore{font-size:34px}.bigwin{font-size:34px}
+table{font-size:14px}th,td{padding:9px 5px}
+.chip{font-size:12px;padding:4px 9px}
+.hist{padding:12px 0}
+.prow{margin-top:10px}
+.prow .avatar,.prow .initials{width:44px!important;height:44px!important}
+.teamhead{font-size:16px}
+.leaguetabs button{min-height:44px}
+nav button{font-size:11px;padding:8px 1px 6px}
+nav button .nic svg{width:21px;height:21px}
+.panel .tname{font-size:22px}
+.panel .scorerrow .spts{font-size:40px}
+@media(max-width:430px){.pageh1{font-size:28px}.seg button{font-size:18px}
+ .seg.tabletoggle button,.tabletoggle button{font-size:14px}}
 </style></head><body>
 <header onclick="showTab('teams')"><div class="syncinner"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div></div></header>
 <main>
@@ -328,14 +364,14 @@ body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max
   </div>
   <div class="eyebrow">Points</div>
   <div class="seg" style="grid-template-columns:1fr 1fr;display:grid">
-   <button id="t21" class="on" onclick="setTarget(21)"><span style="font-size:30px">21</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 20–20: 2 in a row wins</div></button>
-   <button id="t15" onclick="setTarget(15)"><span style="font-size:30px">15</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 14–14: 2 in a row wins</div></button></div>
+   <button id="t21" class="on" onclick="setTarget(21)"><span style="font-size:22px">21</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 20–20: 2 in a row wins</div></button>
+   <button id="t15" onclick="setTarget(15)"><span style="font-size:22px">15</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 14–14: 2 in a row wins</div></button></div>
   <p class="small">Rally scoring. At deuce, first to score <b>2 points in a row</b> wins — no cap. In doubles, individual points show big under the team score: tap who scored, or tap the panel for a quick point.</p>
   <div class="eyebrow">First serve</div>
   <div class="seg" style="grid-template-columns:1fr 1fr;display:grid">
    <button id="fsA" class="on" onclick="setFirstServe('A')" style="font-size:16px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Side A</button>
    <button id="fsB" onclick="setFirstServe('B')" style="font-size:16px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Side B</button></div>
-  <button id="startBtn" style="width:100%;margin-top:24px;padding:16px;font-size:24px" onclick="startMatch()">▶ Start match</button>
+  <button id="startBtn" style="width:100%;margin-top:18px;padding:13px;font-size:20px" onclick="startMatch()">▶ Start match</button>
  </div>
  <div id="live" class="hidden">
   <div id="liveStatus" class="livestatus"></div><div id="liveTap" class="livetap hidden">Tap who scored · panel = quick point</div>
@@ -488,13 +524,13 @@ body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max
   <p class="small">First admin PIN is stored hashed on this device only. For the second admin, set a separate <b>access code</b> below and give only that code to them — they never need your PIN. Their first unlock with the code claims their phone; other phones selecting their profile are blocked. Only code/claim hashes sync in the encrypted room, never the code itself.</p>
   <label>First admin profile</label><select id="admin1Key"></select><label>First admin name</label><input id="admin1Name" placeholder="e.g. Rudresh">
   <label>Shared / first admin PIN (4–8 digits)</label>
-  <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter 4–8 digit PIN">
   <div class="row" style="margin-top:10px">
    <button class="secondary" onclick="setAdminPin()">Set / change shared PIN</button>
    <button class="danger" onclick="removeAdminPin()">Remove shared PIN</button></div>
   <label>Second admin profile</label><select id="admin2Key"></select><label>Second admin name</label><input id="admin2Name" placeholder="Second admin player">
   <label>Second-admin access code (8–12 letters + digits, required to claim)</label>
-  <input id="pin2Input" type="password" maxlength="12" placeholder="e.g. Tejas2026">
+  <input id="pin2Input" type="password" maxlength="12" autocomplete="off" placeholder="8–12 letters + digits">
   <div class="row" style="margin-top:10px">
    <button class="secondary" onclick="setSecondAdmin()">Add / update second admin</button>
    <button class="danger" onclick="removeSecondAdmin()">Remove second admin</button></div>
@@ -526,7 +562,7 @@ body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max
   <label>Team name</label><input id="weekTeamName" placeholder="e.g. Smashers">
   <label>Player 1</label><select id="weekP1"></select>
   <label>Player 2</label><select id="weekP2"></select>
-  <button style="width:100%;margin-top:12px" onclick="createWeeklyTeam()">＋ Create weekly team</button></div> <h2 class="condensed" style="font-size:30px;margin:32px 0 4px;text-transform:uppercase">Extra players</h2>
+  <button style="width:100%;margin-top:12px" onclick="createWeeklyTeam()">＋ Create weekly team</button></div> <h2 class="condensed" style="font-size:24px;margin:24px 0 4px;text-transform:uppercase">Extra players</h2>
  <div class="card"><h3 style="margin:2px 0">Singles players</h3>
   <div id="soloList"></div>
   <label>Player name</label><input id="newSolo" placeholder="Standalone singles player">
@@ -676,11 +712,15 @@ function setTarget(t){state.target=t;save();renderSetup()}
 function setFirstServe(v){state.firstServe=v;save();renderSetup()}
 function setMode(m){state.mode=m;save();renderSetup()}
 function setSetupKind(k){state.setupKind=k;save();renderSetup()}
+function setupTeams(){var a=state.teams.filter(function(t){return t.active!==false});
+ var b=state.teams.filter(function(t){return t.active===false});
+ return a.concat(b)}
 function sideOptions(){return state.mode==='singles'
  ?allPlayers().map(function(p){return{value:p.key,label:p.name+' ('+p.sub+')'}})
- :activeTeams().map(function(t){return{value:t.id,label:t.name+' ('+t.players.join(' & ')+')'}})}
+ :setupTeams().map(function(t){return{value:t.id,label:t.name+' ('+t.players.join(' & ')+')'+(t.active===false?' · archived':'')}})}
 function activeTeams(){var a=state.teams.filter(function(t){return t.active!==false});
  return a.length>=2?a:state.teams}
+function encId(v){return encodeURIComponent(String(v)).replace(/'/g,'%27')}
 function renderSetup(){
  document.getElementById('t15').classList.toggle('on',state.target===15);
  document.getElementById('t21').classList.toggle('on',state.target===21);
@@ -688,18 +728,16 @@ function renderSetup(){
  if(fsA){fsA.classList.toggle('on',(state.firstServe||'A')==='A');fsB.classList.toggle('on',state.firstServe==='B')}
  document.getElementById('mSingles').classList.toggle('on',state.mode==='singles');
  document.getElementById('mDoubles').classList.toggle('on',state.mode==='doubles');
- document.getElementById('labA').textContent=state.mode==='singles'?'Player 1':'Team 1';
- document.getElementById('labB').textContent=state.mode==='singles'?'Player 2':'Team 2';
  var opts=sideOptions();
  var _arch=state.teams.filter(function(t){return t.active===false});
  var _note=document.getElementById('archivedSetupNote');
  if(!_note){_note=document.createElement('p');_note.id='archivedSetupNote';_note.className='small';
   var _wrap=document.getElementById('setupKindWrap');if(_wrap&&_wrap.parentNode)_wrap.parentNode.insertBefore(_note,_wrap.nextSibling)}
- if(_note)_note.innerHTML=(state.mode==='doubles'&&_arch.length)?('Archived teams not in setup: '+_arch.map(function(t){return esc(t.name)}).join(', ')+'. <button class="secondary smallbtn" onclick="showTab(\'teams\')">Reactivate in Teams</button>'):'';
+ if(_note)_note.innerHTML=(state.mode==='doubles'&&_arch.length&&state.teams.length>_arch.length)?('Archived teams ('+_arch.map(function(t){return esc(t.name)}).join(', ')+') are listed after active teams below and can still be picked.'):'';
  ['selA','selB'].forEach(function(id,idx){var el=document.getElementById(id),cur=el.value;
   el.innerHTML=opts.map(function(o){return '<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>'}).join('');
   var ok=opts.some(function(o){return o.value===cur});
-  el.value=ok?cur:(opts[idx]||opts[0]).value});
+  el.value=ok?cur:((opts[idx]||opts[0]||{}).value||'')});
  var a=document.getElementById('selA'),b=document.getElementById('selB');
  if(a.value===b.value){for(var i=0;i<opts.length;i++)if(opts[i].value!==a.value){b.value=opts[i].value;break}}
  var flex=state.mode==='doubles'&&state.setupKind==='flex';
@@ -714,8 +752,10 @@ function renderSetup(){
   el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
   el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key;
   el.onchange=renderWaiting});
- renderWaiting();renderPickCards();
- // manual result selects
+ try{renderWaiting()}catch(e){console.error('waiting',e)}
+ renderPickCards();
+ // manual result selects (isolated: never blocks team selection)
+ try{
  var manMode=document.getElementById('manMode');
  if(manMode){var mm=manMode.value;
   var mopts=mm==='singles'?players.map(function(pl){return{value:pl.key,label:pl.name}})
@@ -728,6 +768,7 @@ function renderSetup(){
   var cur=el.value;
   el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
   el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key});
+ }catch(e){console.error('setup selects',e)}
 }
 
 var flexPicks=null;
@@ -751,8 +792,12 @@ function renderPickCards(){
  var flex=state.mode==='doubles'&&state.setupKind==='flex';
  document.getElementById('flexNote').classList.toggle('hidden',!flex);
  var head=document.getElementById('pickHead');
+ if(!state.teams.length&&!allPlayers().length){
+  head.textContent=state.mode==='singles'?'Players':'Teams';
+  grid.innerHTML='<div class="card center small">No teams on this device yet — add teams in the Teams tab, or join the same room code there to load your room teams.</div>';
+  return}
  var a=document.getElementById('selA'),b=document.getElementById('selB');
- var s=stats();
+ var s;try{s=stats()}catch(e){console.error('stats',e);s={teams:[],singles:[],players:[]}}
  if(flex){
   if(!flexPicks)flexPicks=flexKeys().filter(Boolean);
   head.textContent='Available players'+(flexPicks.length<4?' — pick '+(4-flexPicks.length)+' more':'');
@@ -760,7 +805,7 @@ function renderPickCards(){
    var idx=flexPicks.indexOf(pl.key);
    var badge=idx===0||idx===1?'Pair A':idx===2||idx===3?'Pair B':idx>3?'Waiting '+(idx-3):'';
    var sel=idx>=0;
-   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickFlex(\''+pl.key+'\')">'+
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickFlex(decodeURIComponent(\''+encId(pl.key)+'\'))">'+
     avatarHTML(pl.key,pl.name,pl.color,40)+
     '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(pl.name)+'</span></span>'+
     (badge?'<span class="chip" style="background:'+softColor(pl.color)+';color:'+pl.color+'">'+badge+'</span>':'')+'</button>'}).join('')+
@@ -771,13 +816,13 @@ function renderPickCards(){
  }else if(state.mode==='doubles'){
   var picks=[a.value,b.value];
   head.textContent='Teams';
-  grid.innerHTML=activeTeams().map(function(t){
+  grid.innerHTML=setupTeams().map(function(t){
    var sel=picks.indexOf(t.id)>=0;
    var rec=s.teams.filter(function(x){return x.id===t.id})[0];
-   return '<button class="pickcard" style="'+(sel?'background:'+softColor(t.color)+';outline:2px solid '+t.color:'')+'" onclick="pickSide(\''+t.id+'\')">'+
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(t.color)+';outline:2px solid '+t.color:'')+'" onclick="pickSide(decodeURIComponent(\''+encId(t.id)+'\'))">'+
     '<span class="vsavatars">'+t.players.map(function(pn,i){return avatarHTML(teamPlayerKeys(t)[i],pn,t.color,38)}).join('')+'</span>'+
     '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(t.name)+'</span>'+
-    '<span class="small">'+esc(t.players.join(' & '))+(rec&&rec.p?' · '+rec.w+'W–'+rec.l+'L':'')+'</span></span>'+
+    '<span class="small">'+esc(t.players.join(' & '))+(t.active===false?' · archived':'')+(rec&&rec.p?' · '+rec.w+'W–'+rec.l+'L':'')+'</span></span>'+
     (sel?'<span style="width:28px;height:28px;border-radius:50%;background:'+t.color+';color:'+onColor(t.color)+';display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none">✓</span>':'')+'</button>'}).join('');
  }else{
   var picks2=[a.value,b.value];
@@ -785,7 +830,7 @@ function renderPickCards(){
   grid.innerHTML=allPlayers().map(function(pl){
    var sel=picks2.indexOf(pl.key)>=0;
    var rec=s.singles.filter(function(x){return x.key===pl.key})[0];
-   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickSide(\''+pl.key+'\')">'+
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickSide(decodeURIComponent(\''+encId(pl.key)+'\'))">'+
     avatarHTML(pl.key,pl.name,pl.color,44)+
     '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(pl.name)+'</span>'+
     '<span class="small">'+esc(pl.sub)+(rec?' · '+rec.sw+'W–'+rec.sl+'L':'')+'</span></span>'+
@@ -1223,7 +1268,7 @@ function renderTeamVisibility(){
  var room=(window.sync&&sync.room)||localStorage.getItem('badmintonRoom')||'';
  var placeholder=isPlaceholderState(state);
  var names=state.teams.map(function(t){return esc(t.name)+' ('+esc((t.players||[]).join(' & '))+')'+(t.active===false?' · archived':'')}).join('<br>');
- el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.4')+' · if this does not say v3.4, close and reopen the link</p>'+
+ el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+' · if this does not say v3.5, close and reopen the link</p>'+
   '<p class="small" style="margin:6px 0"><b>'+state.teams.length+' teams · '+allPlayers().length+' players</b> · '+active.length+' active'+(archived.length?' · '+archived.length+' archived (shown below, tap Reactivate to use again)':'')+'</p>'+
   '<p class="small" style="margin:6px 0">'+names+'</p>'+
   (placeholder&&!room?'<p class="small"><b>These are starter teams, only on this phone/browser.</b> Your real teams are not deleted — this web address has separate storage from Muse and from any old link. Join the <b>same room code</b> used in Muse/Android in Online sync below and your teams, players, photos and history will restore here. Do not create a new room if you already have one.</p>':
@@ -1538,7 +1583,7 @@ function renderTeamH2H(){var a=document.getElementById('h2hTA'),b=document.getEl
   if(m.winnerKey===a.value)aw++;else bw++});
  var an=sideLabel('doubles',a.value),bn=sideLabel('doubles',b.value);
  out.innerHTML='<p><b>'+esc(an)+' '+aw+'–'+bw+' '+esc(bn)+'</b> <span class="small">('+n+' doubles matches · points '+ap+'–'+bp+')</span></p>'}
-function periodMatches(){var now=new Date(),start=null;
+function boardPeriodMatches(){var now=new Date(),start=null;
  if(boardPeriod==='daily')start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  else if(boardPeriod==='weekly'){start=new Date(now);start.setDate(now.getDate()-6);start.setHours(0,0,0,0)}
  else if(boardPeriod==='monthly')start=new Date(now.getFullYear(),now.getMonth(),1);
@@ -1550,7 +1595,7 @@ function renderLeaderboard(){
  ['doubles','singles','overall'].forEach(function(v){
   var b=document.getElementById('bf-'+v);if(b)b.classList.toggle('on',boardFormat===v)});
  var el=document.getElementById('leaderboard');if(!el)return;
- var s=stats(periodMatches());
+ var s=stats(boardPeriodMatches());
  if(boardFormat==='doubles'){
   var rows=s.teams.filter(function(t){return t.p>0});
   el.innerHTML=rows.length?'<table><tr><th># Team</th><th>P</th><th>W</th><th>L</th><th>Diff</th><th>Pts</th></tr>'+
@@ -2056,8 +2101,8 @@ function render(){[renderDailySummaries,renderDashboard,renderAdminLog,renderSet
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
 </script>
-<script>var APP_VERSION='3.4';window.APP_VERSION=APP_VERSION;</script>
-<script src="nostr.bundle.js?v=34"></script>
+<script>var APP_VERSION='3.5';window.APP_VERSION=APP_VERSION;</script>
+<script src="nostr.bundle.js?v=35"></script>
 <script>
 /* ===== Online sync (Nostr relays, room code = shared secret) ===== */
 var SYNC_RELAYS=['wss://nos.lol','wss://relay.primal.net','wss://relay.damus.io'];
@@ -2332,7 +2377,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
   var _d=document.getElementById('syncDiag');if(_d)_d.innerHTML=syncDiagHTML();return}
  el.dataset.cardKey=_key;
  if(sync.room){
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.4')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+'</p>'+
    '<p class="small" id="syncStatus">'+esc(sync.status)+'</p>'+
    '<p>Room code:<br><b style="font-size:20px;letter-spacing:1px">'+esc(sync.room)+'</b></p>'+
    '<p class="small">Share this code with friends. Anyone with the code can join, see and update scores — keep it within your group.</p>'+
@@ -2342,7 +2387,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
    '<div class="row" style="margin-top:8px"><button class="secondary" onclick="copyRoomCode()">📋 Copy code</button>'+
    '<button class="danger" onclick="leaveRoom()">Leave room</button></div>';
  }else{
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.4')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+'</p>'+
    '<p class="small" id="syncStatus">⚪ Sync off — scores are only on this phone.</p>'+
    '<button style="width:100%" onclick="createRoom()">＋ Create sync room</button>'+
    '<label>Or join with a friend\'s room code</label>'+
@@ -2377,7 +2422,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   try{if(_hadController&&!sessionStorage.getItem('smashLogSwReloaded')){
    sessionStorage.setItem('smashLogSwReloaded','1');location.reload()}}catch(e){}
  });
- navigator.serviceWorker.register('sw.js?v=34').then(function(reg){
+ navigator.serviceWorker.register('sw.js?v=35').then(function(reg){
   if(reg&&reg.update)reg.update().catch(function(){});
  }).catch(function(){});
 }
