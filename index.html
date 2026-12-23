@@ -50,6 +50,11 @@ nav button.on{color:#facc15}
 .prow{display:flex;gap:10px;align-items:center;margin-top:10px}
 .prow input{flex:1}.pbtns{display:flex;gap:6px;margin-top:6px}
 .vsavatars{display:flex;align-items:center;gap:6px}
+.tabletoggle{margin:12px 0 2px}.tabletoggle button{padding:12px 4px;font-size:15px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:340px}
+.tablewrap th,.tablewrap td{white-space:nowrap;padding:9px 3px}
+.tablewrap td:first-child{white-space:normal;min-width:118px}
 </style></head><body>
 <header><div><h1>🏸 Badminton Score</h1><div class="sub">Singles &amp; doubles · 15 / 21 points · single set</div></div>
 <div style="text-align:right"><button class="secondary" onclick="shareSummary()">Share</button><div id="syncPill" class="small" style="margin-top:4px">⚪ Sync off</div></div></header>
@@ -85,10 +90,20 @@ nav button.on{color:#facc15}
  <div class="card"><h3 style="margin:2px 0">Today</h3><div id="todaySummary" class="small"></div></div>
 </section>
 <section id="tab-table" class="hidden">
- <div class="card"><h3 style="margin:2px 0">🏆 Doubles team table</h3><div id="teamTable"></div>
- <p class="small">Ranking points: win = 2. Sorted by wins, then point difference.</p></div>
- <div class="card"><h3 style="margin:2px 0">👤 Individual win scores</h3><div id="playerTable"></div>
- <p class="small">Singles and doubles records shown separately, with combined win %.</p></div>
+ <div class="seg tabletoggle" role="tablist" aria-label="Table type">
+  <button id="tt-doubles" class="on" onclick="setTableView('doubles')">👥 Doubles</button>
+  <button id="tt-singles" onclick="setTableView('singles')">👤 Singles</button>
+  <button id="tt-overall" onclick="setTableView('overall')">⭐ Overall</button>
+ </div>
+ <div id="table-doubles" class="card"><h3 style="margin:2px 0">🏆 Doubles Table</h3>
+  <div id="teamTable" class="tablewrap"></div>
+  <p class="small">Team ranking only. Ranking points: win = 2. Sorted by wins, then point difference.</p></div>
+ <div id="table-singles" class="card hidden"><h3 style="margin:2px 0">👤 Singles Table</h3>
+  <div id="singlesTable" class="tablewrap"></div>
+  <p class="small">Individual singles ranking only. Ranking points: win = 2. Sorted by wins, then point difference. Players appear after their first singles match.</p></div>
+ <div id="table-overall" class="card hidden"><h3 style="margin:2px 0">⭐ Overall Player Scores</h3>
+  <div id="playerTable" class="tablewrap"></div>
+  <p class="small">Combined singles + doubles record per player.</p></div>
 </section>
 <section id="tab-history" class="hidden">
  <div class="card"><h3 style="margin:2px 0">Match history</h3><div id="history"></div></div>
@@ -264,7 +279,7 @@ function renderLive(){var l=state.live;
 function stats(){var T={},P={};
  state.teams.forEach(function(t){T[t.id]={id:t.id,name:t.name,color:t.color,p:0,w:0,l:0,pf:0,pa:0,pts:0}});
  function prec(p,teamName){if(!P[p.key])P[p.key]={key:p.key,name:p.name,team:teamName,
-   sp:0,sw:0,sl:0,dp:0,dw:0,dl:0,pf:0,pa:0};return P[p.key]}
+   sp:0,sw:0,sl:0,dp:0,dw:0,dl:0,pf:0,pa:0,spf:0,spa:0,dpf:0,dpa:0};return P[p.key]}
  state.matches.forEach(function(m){
   [[m.A,m.scoreA,m.scoreB],[m.B,m.scoreB,m.scoreA]].forEach(function(x){
    var S=x[0],won=m.winnerKey===S.key;
@@ -274,16 +289,35 @@ function stats(){var T={},P={};
     if(won){s.w++;s.pts+=2}else s.l++}
    S.players.forEach(function(p){var q=prec(p,m.mode==='doubles'?S.name:'Singles');
     q.name=p.name;q.pf+=x[1];q.pa+=x[2];
-    if(m.mode==='singles'){q.sp++;if(won)q.sw++;else q.sl++}
-    else{q.dp++;if(won)q.dw++;else q.dl++}})})});
+    if(m.mode==='singles'){q.sp++;q.spf+=x[1];q.spa+=x[2];if(won)q.sw++;else q.sl++}
+    else{q.dp++;q.dpf+=x[1];q.dpa+=x[2];if(won)q.dw++;else q.dl++}})})});
  // include current players with no matches yet
  allPlayers().forEach(function(p){prec({key:p.key,name:p.name},p.sub)});
+ var players=Object.values(P);
  return{teams:Object.values(T).sort(function(x,y){return y.w-x.w||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf}),
-  players:Object.values(P).sort(function(x,y){
+  singles:players.filter(function(p){return p.sp>0}).sort(function(x,y){
+   return y.sw-x.sw||(y.spf-y.spa)-(x.spf-x.spa)||y.spf-x.spf||
+    (y.sp?y.sw/y.sp:0)-(x.sp?x.sw/x.sp:0)}),
+  players:players.slice().sort(function(x,y){
    return (y.sw+y.dw)-(x.sw+x.dw)||(y.pf-y.pa)-(x.pf-x.pa)})}}
+var tableView='doubles';
+function setTableView(v){tableView=v;renderTable()}
+function diffTxt(pf,pa){var d=pf-pa;return (d>0?'+':'')+d}
 function renderTable(){var s=stats();
+ ['doubles','singles','overall'].forEach(function(v){
+  var card=document.getElementById('table-'+v),btn=document.getElementById('tt-'+v);
+  if(card)card.classList.toggle('hidden',tableView!==v);
+  if(btn)btn.classList.toggle('on',tableView===v)});
  document.getElementById('teamTable').innerHTML='<table><tr><th># Team</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
-  s.teams.map(function(t,i){return '<tr class="'+(i===0&&t.w>0?'first':'')+'"><td>'+(i+1)+'. <span style="color:'+t.color+'">●</span> '+esc(t.name)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+t.pf+'</td><td>'+t.pa+'</td><td>'+(t.pf-t.pa>0?'+':'')+(t.pf-t.pa)+'</td><td><b>'+t.pts+'</b></td></tr>'}).join('')+'</table>';
+  s.teams.map(function(t,i){return '<tr class="'+(i===0&&t.w>0?'first':'')+'"><td>'+(i+1)+'. <span style="color:'+t.color+'">●</span> '+esc(t.name)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+t.pf+'</td><td>'+t.pa+'</td><td>'+diffTxt(t.pf,t.pa)+'</td><td><b>'+t.pts+'</b></td></tr>'}).join('')+'</table>';
+ document.getElementById('singlesTable').innerHTML=s.singles.length?
+  '<table><tr><th># Player</th><th>P</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
+  s.singles.map(function(p,i){return '<tr class="'+(i===0&&p.sw>0?'first':'')+'"><td><span class="vsavatars">'+
+   avatarHTML(p.key,p.name,'#0f766e',30)+'<span>'+(i+1)+'. '+esc(p.name)+'</span></span></td>'+
+   '<td>'+p.sp+'</td><td>'+p.sw+'</td><td>'+p.sl+'</td>'+
+   '<td>'+(p.sp?Math.round(p.sw/p.sp*100):0)+'%</td><td>'+p.spf+'</td><td>'+p.spa+'</td>'+
+   '<td>'+diffTxt(p.spf,p.spa)+'</td><td><b>'+(p.sw*2)+'</b></td></tr>'}).join('')+'</table>'
+  :'<p class="small">No singles matches yet. Play a singles match and the ranking will appear here.</p>';
  document.getElementById('playerTable').innerHTML=
   '<table><tr><th>Player</th><th>Singles</th><th>Doubles</th><th>Total</th><th>Win%</th><th>Diff</th></tr>'+
   s.players.map(function(p){var tp=p.sp+p.dp,tw=p.sw+p.dw;
@@ -292,7 +326,7 @@ function renderTable(){var s=stats();
    '<td>'+p.sw+'W–'+p.sl+'L</td><td>'+p.dw+'W–'+p.dl+'L</td>'+
    '<td><b>'+tw+'W–'+(tp-tw)+'L</b></td>'+
    '<td>'+(tp?Math.round(tw/tp*100):0)+'%</td>'+
-   '<td>'+(p.pf-p.pa>0?'+':'')+(p.pf-p.pa)+'</td></tr>'}).join('')+'</table>'}
+   '<td>'+diffTxt(p.pf,p.pa)+'</td></tr>'}).join('')+'</table>'}
 function dayKey(iso){return new Date(iso).toDateString()}
 function matchLine(m){return esc(m.A.name)+' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+
  ' <span class="small">('+(m.mode==='singles'?'Singles':'Doubles')+')</span>'}
@@ -386,9 +420,11 @@ function shareSummary(){var s=stats();
  var txt='🏸 Badminton — '+new Date().toDateString()+'\n';
  txt+=today.length?today.map(function(m){return m.A.name+' '+m.scoreA+'–'+m.scoreB+' '+m.B.name+
    ' ('+(m.mode==='singles'?'Singles':'Doubles')+')'}).join('\n'):'No matches today yet.';
- txt+='\n\n🏆 Doubles table\n'+s.teams.map(function(t,i){
-   return (i+1)+'. '+t.name+' — '+t.w+'W/'+t.l+'L, diff '+(t.pf-t.pa>0?'+':'')+(t.pf-t.pa)+', '+t.pts+' pts'}).join('\n');
- txt+='\n\n👤 Players (Singles / Doubles)\n'+s.players.filter(function(p){return p.sp+p.dp>0}).map(function(p){
+ txt+='\n\n🏆 Doubles Table\n'+s.teams.map(function(t,i){
+   return (i+1)+'. '+t.name+' — P'+t.p+' '+t.w+'W/'+t.l+'L, PF '+t.pf+' PA '+t.pa+', diff '+diffTxt(t.pf,t.pa)+', '+t.pts+' pts'}).join('\n');
+ txt+='\n\n👤 Singles Table\n'+(s.singles.length?s.singles.map(function(p,i){
+   return (i+1)+'. '+p.name+' — P'+p.sp+' '+p.sw+'W/'+p.sl+'L, '+(p.sp?Math.round(p.sw/p.sp*100):0)+'% wins, PF '+p.spf+' PA '+p.spa+', diff '+diffTxt(p.spf,p.spa)+', '+(p.sw*2)+' pts'}).join('\n'):'No singles matches yet.');
+ txt+='\n\n⭐ Overall players\n'+s.players.filter(function(p){return p.sp+p.dp>0}).map(function(p){
    return p.name+' — S '+p.sw+'W–'+p.sl+'L · D '+p.dw+'W–'+p.dl+'L'}).join('\n');
  if(window.Android&&Android.shareText){Android.shareText(txt)}
  else if(navigator.share){navigator.share({text:txt})}
