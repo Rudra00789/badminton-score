@@ -148,6 +148,7 @@ nav button.on{color:var(--accent)}
  <div class="seg tabletoggle" role="tablist" aria-label="Stats type">
   <button id="st-profiles" class="on" onclick="setStatsView('profiles')">👤 Profiles</button>
   <button id="st-boards" onclick="setStatsView('boards')">📅 Boards</button>
+  <button id="st-badges" onclick="setStatsView('badges')">🏅 Badges</button>
   <button id="st-reports" onclick="setStatsView('reports')">📊 Reports</button>
   <button id="st-challenges" onclick="setStatsView('challenges')">🎯 Challenges</button>
  </div>
@@ -178,6 +179,14 @@ nav button.on{color:var(--accent)}
    <div id="leaderboard" class="tablewrap" style="margin-top:10px"></div>
    <p class="small">Uses your ranking mode and minimum-matches rule from the Table tab.</p></div>
  </div>
+ <div id="stats-badges" class="hidden">
+  <div class="card"><h3 style="margin:2px 0">🏅 Badges</h3>
+   <p class="small">One holder per badge, worked out automatically from the match log. If players are tied, all tied holders are shown. Weekly = Monday–Sunday, monthly = calendar month.</p>
+   <div id="badgeBoard"></div></div>
+  <div class="card"><h3 style="margin:2px 0">👑 Titles won so far</h3>
+   <p class="small">Completed weeks and months only — the current week/month is still being played.</p>
+   <div id="titlesBoard"></div></div>
+ </div>
  <div id="stats-reports" class="hidden">
   <div class="card"><h3 style="margin:2px 0">📊 Reports</h3><div id="reports"></div></div>
  </div>
@@ -185,7 +194,6 @@ nav button.on{color:var(--accent)}
   <div class="card"><h3 style="margin:2px 0">🎯 Weekly challenges</h3>
    <p class="small">Auto-tracked from this week's matches (last 7 days). Progress shows the best player, or group total where noted.</p>
    <div id="challengeList"></div></div>
-  <div class="card"><h3 style="margin:2px 0">🏅 Badges</h3><div id="badgeBoard"></div></div>
   <div class="card"><h3 style="margin:2px 0">Add custom challenge</h3>
    <label>Challenge name</label><input id="custName" placeholder="e.g. Smash 50 points this week">
    <label>Metric (group total, weekly)</label>
@@ -548,24 +556,135 @@ function profileData(key){
   if(won){cur=cur>0?cur+1:1;best=Math.max(best,cur)}else cur=cur<0?cur-1:-1});
  var s=stats(),p=s.players.filter(function(x){return x.key===key})[0]||null;
  return{p:p,currentStreak:cur,bestStreak:best,form:form.slice(-5),matches:ms}}
-var BADGES=[
- {id:'first',icon:'🌱',name:'First Win',test:function(p,d){return p.sw+p.dw>=1}},
- {id:'hat',icon:'🎩',name:'Hat-trick (3 streak)',test:function(p,d){return d.bestStreak>=3}},
- {id:'five',icon:'🔥',name:'On Fire (5 streak)',test:function(p,d){return d.bestStreak>=5}},
- {id:'ten',icon:'🏆',name:'10 Wins',test:function(p,d){return p.sw+p.dw>=10}},
- {id:'deuce',icon:'⚡',name:'Deuce Master',test:function(p,d){return d.matches.some(function(m){
-   var S=playerSide(m,p.key);return m.winnerKey===S.key&&m.scoreA>=m.target-1&&m.scoreB>=m.target-1})}},
- {id:'singles',icon:'👤',name:'Singles Star (5)',test:function(p,d){return p.sw>=5}},
- {id:'doubles',icon:'👥',name:'Doubles Duo (5)',test:function(p,d){return p.dw>=5}},
- {id:'century',icon:'💯',name:'Century (100 pts)',test:function(p,d){return p.pf>=100}}];
-function badgesFor(key){var d=profileData(key);if(!d.p)return[];
- return BADGES.map(function(b){return{icon:b.icon,name:b.name,earned:!!b.test(d.p,d)}})}
+/* Holder badges (Smash Log badge sheet): one holder each, ties share.
+   Weekly = calendar Mon-Sun, monthly = calendar month. */
+function pTotals(p){return{key:p.key,name:p.name,p:p.sp+p.dp,w:p.sw+p.dw,l:p.sl+p.dl,
+ pf:p.pf,pa:p.pa,diff:p.pf-p.pa}}
+function leaderHolders(list,min){
+ var rows=stats(list).players.map(pTotals).filter(function(r){return r.p>=min});
+ rows.sort(function(a,b){return b.w-a.w||b.diff-a.diff||b.pf-a.pf});
+ if(!rows.length)return[];
+ var t=rows[0];
+ return rows.filter(function(r){return r.w===t.w&&r.diff===t.diff&&r.pf===t.pf})}
+function weekStartOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function matchesBetween(start,end){return state.matches.filter(function(m){
+ var t=new Date(m.date);return t>=start&&t<end})}
+function holderList(rows,valueFn){return rows.map(function(r){
+ return{key:r.key,name:r.name,value:valueFn(r)}})}
+function badgeHolders(now){
+ now=now||new Date();
+ var all=stats().players.map(pTotals).filter(function(r){return r.p>0});
+ var qualified=all.filter(function(r){return r.p>=5});
+ function topBy(rows,metric,better){
+  if(!rows.length)return[];
+  var sorted=rows.slice().sort(function(a,b){return better(b)-better(a)||b.w-a.w||b.pf-a.pf});
+  var best=better(sorted[0]);
+  return sorted.filter(function(r){return Math.abs(better(r)-best)<1e-9})}
+ var champ=leaderHolders(state.matches,5);
+ var streakRows=all.map(function(r){var d=profileData(r.key);
+   return{key:r.key,name:r.name,p:r.p,w:r.w,pf:r.pf,streak:d.currentStreak}})
+  .filter(function(r){return r.streak>=3});
+ var streakTop=topBy(streakRows,null,function(r){return r.streak});
+ var mvp=topBy(qualified,null,function(r){return r.diff});
+ var scorer=topBy(all.filter(function(r){return r.pf>0}),null,function(r){return r.pf});
+ var defender=topBy(qualified,null,function(r){return -r.pa/r.p});
+ // Most Consistent: lowest spread (std dev) of daily win % over 3+ days
+ var consRows=all.map(function(r){
+   var days={};
+   playerMatches(r.key).forEach(function(m){var S=playerSide(m,r.key);
+     var k=new Date(m.date).toDateString();
+     if(!days[k])days[k]={p:0,w:0};days[k].p++;if(m.winnerKey===S.key)days[k].w++});
+   var rates=Object.values(days).map(function(d){return d.w/d.p});
+   if(rates.length<3)return null;
+   var mean=rates.reduce(function(a,b){return a+b},0)/rates.length;
+   var sd=Math.sqrt(rates.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/rates.length);
+   return{key:r.key,name:r.name,p:r.p,w:r.w,pf:r.pf,days:rates.length,mean:mean,sd:sd}})
+  .filter(Boolean);
+ var consTop=consRows.length?consRows.filter(function(r){
+   var minSd=Math.min.apply(null,consRows.map(function(x){return x.sd}));
+   var bestMean=Math.max.apply(null,consRows.filter(function(x){return Math.abs(x.sd-minSd)<1e-9})
+     .map(function(x){return x.mean}));
+   return Math.abs(r.sd-minSd)<1e-9&&Math.abs(r.mean-bestMean)<1e-9}):[];
+ var ws=weekStartOf(now),we=new Date(ws);we.setDate(we.getDate()+7);
+ var weekly=leaderHolders(matchesBetween(ws,we),2);
+ var ms=new Date(now.getFullYear(),now.getMonth(),1);
+ var me=new Date(now.getFullYear(),now.getMonth()+1,1);
+ var monthly=leaderHolders(matchesBetween(ms,me),3);
+ function rec(r){return r.w+'W–'+r.l+'L'}
+ return[
+  {id:'champion',icon:'👑',name:'Champion',desc:'#1 on all-time leaderboard (min 5 matches)',
+   holders:holderList(champ,function(r){return rec(r)+' · diff '+diffTxt(r.pf,r.pa)}),
+   none:'None yet — needs a player with 5+ matches'},
+  {id:'streak',icon:'🔥',name:'Winning Streak',desc:'Longest current win streak (3 or more)',
+   holders:holderList(streakTop,function(r){return r.streak+' wins in a row'}),
+   none:'None yet — needs a current streak of 3+'},
+  {id:'mvp',icon:'⭐',name:'MVP',desc:'Best all-time point difference (min 5 matches)',
+   holders:holderList(mvp,function(r){return 'diff '+diffTxt(r.pf,r.pa)+' · '+rec(r)}),
+   none:'None yet — needs a player with 5+ matches'},
+  {id:'scorer',icon:'🎯',name:'Top Scorer',desc:'Most points scored all-time',
+   holders:holderList(scorer,function(r){return r.pf+' points'}),
+   none:'None yet — no points scored yet'},
+  {id:'defender',icon:'🛡️',name:'Best Defender',desc:'Fewest points conceded per match (min 5 matches)',
+   holders:holderList(defender,function(r){return (r.pa/r.p).toFixed(1)+' conceded / match'}),
+   none:'None yet — needs a player with 5+ matches'},
+  {id:'consistent',icon:'📈',name:'Most Consistent',desc:'Steadiest daily win % across 3+ days played (higher daily average breaks a tie)',
+   holders:holderList(consTop,function(r){return 'daily win % ±'+Math.round(r.sd*100)+'% · '+r.days+' days · avg '+Math.round(r.mean*100)+'%'}),
+   none:'None yet — needs a player with 3+ days played'},
+  {id:'weekly',icon:'📅',name:'Weekly Winner',desc:'Leads this week, Mon–Sun (min 2 matches)',
+   holders:holderList(weekly,function(r){return rec(r)+' this week'}),
+   none:'None yet — needs 2+ matches this week'},
+  {id:'monthly',icon:'🗓️',name:'Monthly Champion',desc:'Leads this month (min 3 matches)',
+   holders:holderList(monthly,function(r){return rec(r)+' this month'}),
+   none:'None yet — needs 3+ matches this month'}]}
+function titlesWon(now){
+ now=now||new Date();
+ function collect(kind){
+  var groups={};
+  state.matches.forEach(function(m){var d=new Date(m.date),start,end,label;
+   if(kind==='week'){start=weekStartOf(d);end=new Date(start);end.setDate(end.getDate()+7);
+    label='Week of '+start.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})}
+   else{start=new Date(d.getFullYear(),d.getMonth(),1);
+    end=new Date(d.getFullYear(),d.getMonth()+1,1);
+    label=start.toLocaleDateString([],{month:'long',year:'numeric'})}
+   var k=start.getTime();
+   if(!groups[k])groups[k]={start:start,end:end,label:label,matches:[]};
+   groups[k].matches.push(m)});
+  return Object.values(groups).filter(function(g){return g.end<=now})
+   .sort(function(a,b){return b.start-a.start})
+   .map(function(g){var holders=leaderHolders(g.matches,kind==='week'?2:3);
+    return{label:g.label,holders:holderList(holders,function(r){return r.w+'W–'+r.l+'L'})}})}
+ return{weeks:collect('week'),months:collect('month')}}
+function badgesFor(key){return badgeHolders().filter(function(b){
+ return b.holders.some(function(h){return h.key===key})})
+ .map(function(b){return{icon:b.icon,name:b.name,earned:true}})}
+function renderBadges(){
+ var bb=document.getElementById('badgeBoard');if(!bb)return;
+ bb.innerHTML=badgeHolders().map(function(b){
+  var holder=b.holders.length
+   ? b.holders.map(function(h){
+      return '<span class="vsavatars" style="display:inline-flex">'+avatarHTML(h.key,h.name,'#c8f542',30)+
+       '<b>'+esc(h.name)+'</b></span> <span class="small">'+esc(h.value)+'</span>'}).join(' · ')
+   : '<span class="small">'+esc(b.none)+'</span>';
+  return '<div class="hist"><div><b>'+b.icon+' '+esc(b.name)+'</b>'+
+   '<div class="small">'+esc(b.desc)+'</div><div style="margin-top:4px">'+holder+'</div></div></div>'}).join('');
+ var tb=document.getElementById('titlesBoard');if(!tb)return;
+ var t=titlesWon();
+ function titleRows(rows,kind){
+  var won=rows.filter(function(r){return r.holders.length});
+  if(!rows.length)return '<p class="small">No completed '+kind+' yet.</p>';
+  return rows.map(function(r){
+   return '<div class="hist"><div><b>'+esc(r.label)+'</b><div class="small">'+
+    (r.holders.length?r.holders.map(function(h){return '👑 '+esc(h.name)+' ('+esc(h.value)+')'}).join(' · ')
+     :'No winner — minimum matches not met')+'</div></div></div>'}).join('')}
+ tb.innerHTML='<h3 style="margin:10px 0 4px">Weekly titles</h3>'+titleRows(t.weeks,'weeks')+
+  '<h3 style="margin:14px 0 4px">Monthly titles</h3>'+titleRows(t.months,'months')}
 function renderStats(){
- ['profiles','boards','reports','challenges'].forEach(function(v){
+ ['profiles','boards','badges','reports','challenges'].forEach(function(v){
   var el=document.getElementById('stats-'+v),btn=document.getElementById('st-'+v);
   if(el)el.classList.toggle('hidden',statsView!==v);
   if(btn)btn.classList.toggle('on',statsView===v)});
- renderProfiles();renderLeaderboard();renderReports();renderChallenges()}
+ renderProfiles();renderLeaderboard();renderBadges();renderReports();renderChallenges()}
 function renderProfiles(){
  var s=stats(),list=document.getElementById('profileList');if(!list)return;
  var played=s.players.filter(function(p){return p.sp+p.dp>0});
@@ -593,8 +712,9 @@ function renderProfiles(){
     '<div class="statbox"><b>'+diffTxt(p.pf,p.pa)+'</b><span class="small">Point diff</span></div></div>'+
     '<p class="small">Individual points: won (PF) <b>'+p.pf+'</b> · lost (PA) <b>'+p.pa+'</b>'+
     ' · Singles PF '+p.spf+'/PA '+p.spa+' · Doubles PF '+p.dpf+'/PA '+p.dpa+'</p>'+
-    '<h3 style="margin:10px 0 4px">Badges</h3>'+
-    badgesFor(p.key).map(function(b){return '<span class="chip '+(b.earned?'on':'locked')+'">'+b.icon+' '+esc(b.name)+'</span>'}).join('');
+    '<h3 style="margin:10px 0 4px">Badges held</h3>'+
+    (badgesFor(p.key).length?badgesFor(p.key).map(function(b){return '<span class="chip on">'+b.icon+' '+esc(b.name)+'</span>'}).join('')
+     :'<span class="small">No badge held yet — see Stats → Badges for current holders.</span>');
   }else det.innerHTML='<p class="small">Pick a player above.</p>';
  }else det.innerHTML='<p class="small">Pick a player above.</p>';
  // H2H selects
@@ -731,15 +851,7 @@ function renderChallenges(){
   return{html:challengeHTML({icon:'⭐',name:c.name,target:c.target,progress:prog,who:'group'},c.id)}});
  el.innerHTML=weeklyChallenges().map(function(c){return challengeHTML(c)}).join('')+
   custom.map(function(c){return c.html}).join('');
- var bb=document.getElementById('badgeBoard');
- var s=stats(),played=s.players.filter(function(p){return p.sp+p.dp>0});
- bb.innerHTML=played.length?played.map(function(p){
-   var earned=badgesFor(p.key).filter(function(b){return b.earned});
-   return '<div class="hist"><div class="vsavatars">'+avatarHTML(p.key,p.name,'#c8f542',36)+
-    '<div><b>'+esc(p.name)+'</b><div class="small">'+
-    (earned.length?earned.map(function(b){return b.icon+' '+esc(b.name)}).join(' · '):'No badges yet')+
-    '</div></div></div><b>'+earned.length+'/8</b></div>'}).join('')
-  :'<p class="small">Badges appear after matches are played.</p>'}
+}
 function addCustomChallenge(){
  var name=document.getElementById('custName').value.trim();
  var metric=document.getElementById('custMetric').value;
@@ -785,6 +897,8 @@ function shareSummary(){var s=stats();
    return (i+1)+'. '+t.name+' — P'+t.p+' '+t.w+'W/'+t.l+'L, PF '+t.pf+' PA '+t.pa+', diff '+diffTxt(t.pf,t.pa)+', '+t.pts+' pts'}).join('\n');
  txt+='\n\n👤 Singles Table\n'+(s.singles.length?s.singles.map(function(p,i){
    return (i+1)+'. '+p.name+' — P'+p.sp+' '+p.sw+'W/'+p.sl+'L, '+(p.sp?Math.round(p.sw/p.sp*100):0)+'% wins, PF '+p.spf+' PA '+p.spa+', diff '+diffTxt(p.spf,p.spa)+', '+(p.sw*2)+' pts'}).join('\n'):'No singles matches yet.');
+ txt+='\n\n🏅 Badge holders\n'+badgeHolders().map(function(b){
+   return b.icon+' '+b.name+': '+(b.holders.length?b.holders.map(function(h){return h.name+' ('+h.value+')'}).join(', '):'None yet')}).join('\n');
  txt+='\n\n⭐ Overall players\n'+s.players.filter(function(p){return p.sp+p.dp>0}).map(function(p){
    return p.name+' — S '+p.sw+'W–'+p.sl+'L · D '+p.dw+'W–'+p.dl+'L'}).join('\n');
  if(window.Android&&Android.shareText){Android.shareText(txt)}
