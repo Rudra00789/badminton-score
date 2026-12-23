@@ -84,7 +84,15 @@ nav button.on{color:var(--accent)}
 .statbox{background:var(--bg-deep);border-radius:12px;padding:10px;text-align:center}
 .statbox b{font-family:"Barlow Condensed",sans-serif;font-size:26px;display:block;line-height:1}
 .clickable{cursor:pointer}
-@media(max-width:420px){.panel{min-height:320px}.pbtns{margin-left:0}}
+.scorerrow{display:flex;align-items:center;gap:8px;width:100%;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 10px;margin-top:8px;cursor:pointer;text-align:left}
+.scorerrow:active{filter:brightness(1.5)}
+.scorerrow .sname{flex:1;font-weight:700;font-size:16px;line-height:1.1;word-break:break-word}
+.scorerrow .spts{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;line-height:1;min-width:44px;text-align:right}
+.scorerrow.last{border-color:var(--accent)}
+.panel .score{font-size:clamp(72px,26vw,140px)}
+.checkrow{display:flex;gap:10px;align-items:center}
+.checkrow input{width:auto}
+@media(max-width:420px){.panel{min-height:320px}.pbtns{margin-left:0}.scorerrow .spts{font-size:38px}}
 </style></head><body>
 <header onclick="showTab('teams')"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div><button class="secondary" onclick="event.stopPropagation();shareSummary()">Share</button></header>
 <main>
@@ -94,8 +102,18 @@ nav button.on{color:var(--accent)}
   <label>Format</label>
   <div class="seg"><button id="mSingles" onclick="setMode('singles')">👤 Singles</button>
   <button id="mDoubles" class="on" onclick="setMode('doubles')">👥 Doubles</button></div>
-  <label id="labA">Team 1</label><select id="selA"></select>
-  <label id="labB">Team 2</label><select id="selB"></select>
+  <div id="setupKindWrap"><label>Doubles setup</label>
+  <div class="seg"><button id="kindTeams" onclick="setSetupKind('teams')">Teams</button>
+  <button id="kindFlex" onclick="setSetupKind('flex')">Pick 4 players</button></div></div>
+  <div id="setupTeams"><label id="labA">Team 1</label><select id="selA"></select>
+  <label id="labB">Team 2</label><select id="selB"></select></div>
+  <div id="setupFlex" class="hidden">
+   <label>Pair A — player 1</label><select id="flexA1"></select>
+   <label>Pair A — player 2</label><select id="flexA2"></select>
+   <label>Pair B — player 1</label><select id="flexB1"></select>
+   <label>Pair B — player 2</label><select id="flexB2"></select>
+   <p class="small" id="waitingInfo"></p>
+  </div>
   <label>Points</label>
   <div class="seg"><button id="t15" onclick="setTarget(15)">15 points</button>
   <button id="t21" class="on" onclick="setTarget(21)">21 points</button></div>
@@ -108,7 +126,7 @@ nav button.on{color:var(--accent)}
    <div class="panel" id="panelA" onclick="point('A')"></div>
    <div class="panel" id="panelB" onclick="point('B')"></div>
   </div>
-  <p class="center small">Tap a side when they win a rally</p>
+  <p class="center small">Doubles: tap the player who scored for individual credit, or tap the team panel for a quick unknown point. Singles: tap a side.</p>
   <div class="row">
    <button class="secondary" onclick="undo()">↩ Undo</button>
    <button class="secondary" onclick="resetLive()">Reset</button>
@@ -120,9 +138,9 @@ nav button.on{color:var(--accent)}
 </section>
 <section id="tab-table" class="hidden"><h1 class="pageh1">Table</h1>
  <div class="seg tabletoggle" role="tablist" aria-label="Table type">
-  <button id="tt-doubles" class="on" onclick="setTableView('doubles')">👥 Doubles</button>
+  <button id="tt-overall" class="on" onclick="setTableView('overall')">⭐ Overall</button>
+  <button id="tt-doubles" onclick="setTableView('doubles')">👥 Doubles pairs</button>
   <button id="tt-singles" onclick="setTableView('singles')">👤 Singles</button>
-  <button id="tt-overall" onclick="setTableView('overall')">⭐ Overall</button>
  </div>
  <div class="card"><h3 style="margin:2px 0">Ranking rules</h3>
   <label>Ranking mode</label>
@@ -133,15 +151,17 @@ nav button.on{color:var(--accent)}
    <option value="0">No minimum</option><option value="3">3 matches</option>
    <option value="5">5 matches</option><option value="10">10 matches</option></select>
   <p class="small">Points-based ranks by ranking points (win = 2), then wins, then point difference. With a minimum, players/teams below it rank below qualified ones — so a 1–0 player can't top the board.</p></div>
- <div id="table-doubles" class="card"><h3 style="margin:2px 0">🏆 Doubles Table</h3>
-  <div id="teamTable" class="tablewrap"></div>
-  <p class="small">Team ranking only. Ranking points: win = 2. Sorted by wins, then point difference.</p></div>
+ <div id="table-doubles" class="card hidden"><h3 style="margin:2px 0">🏆 Doubles Pairs Table</h3>
+  <div class="seg tabletoggle"><button id="dp-week" onclick="setDoublesPeriod('week')">This week</button>
+  <button id="dp-all" class="on" onclick="setDoublesPeriod('all')">All-time pairs</button></div>
+  <div id="teamTable" class="tablewrap" style="margin-top:10px"></div>
+  <p class="small">Exact-pair ranking: a new partner pair is a new entry, so weekly partner rotation stays fair. PF = points for, PA = points against. Ranking points: win = 2.</p></div>
  <div id="table-singles" class="card hidden"><h3 style="margin:2px 0">👤 Singles Table</h3>
   <div id="singlesTable" class="tablewrap"></div>
   <p class="small">Individual singles ranking only. Ranking points: win = 2. Sorted by wins, then point difference. Players appear after their first singles match.</p></div>
- <div id="table-overall" class="card hidden"><h3 style="margin:2px 0">⭐ Overall Player Scores</h3>
+ <div id="table-overall" class="card"><h3 style="margin:2px 0">⭐ Overall Player Scores</h3>
   <div id="playerTable" class="tablewrap"></div>
-  <p class="small">Combined singles + doubles record per player.</p></div>
+  <p class="small">Primary ranking across partners and weeks. Combined singles + doubles per player. PF = points for, PA = points against.</p></div>
 </section>
 
 <section id="tab-stats" class="hidden"><h1 class="pageh1">Smash Log Stats</h1>
@@ -204,19 +224,59 @@ nav button.on{color:var(--accent)}
  </div>
 </section>
 <section id="tab-history" class="hidden"><h1 class="pageh1">History</h1>
- <div class="card"><h3 style="margin:2px 0">Match history</h3><div id="history"></div></div>
+ <div class="card"><h3 style="margin:2px 0">Match history</h3>
+  <p class="small">Everyone in the room can view and share history. Editing, deleting or manually adding a result needs an admin PIN.</p>
+  <div class="row adminOnly hidden"><button class="secondary smallbtn" id="selectModeBtn" onclick="toggleSelectMode()">Select matches (admin)</button>
+  <button class="danger smallbtn hidden" id="deleteSelectedBtn" onclick="deleteSelected()">Delete selected</button></div>
+  <div id="history"></div></div>
+ <div class="card adminOnly hidden" id="manualCard"><h3 style="margin:2px 0">Manual result (admin)</h3>
+  <label>Format</label><select id="manMode"><option value="doubles">Doubles</option><option value="singles">Singles</option></select>
+  <label>Side A</label><select id="manA"></select>
+  <label>Side B</label><select id="manB"></select>
+  <div class="row"><div><label>Score A</label><input id="manScoreA" type="number" min="0" value="21"></div>
+  <div><label>Score B</label><input id="manScoreB" type="number" min="0" value="18"></div></div>
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="addManualResult()">Add result (admin PIN)</button></div>
  <button class="secondary" style="width:100%" onclick="shareSummary()">📋 Share today's summary + table</button>
 </section>
 <section id="tab-teams" class="hidden"><h1 class="pageh1">Teams &amp; players</h1>
  <div class="card" id="syncCard"></div>
- <div class="card"><h3 style="margin:2px 0">🔐 Admin PIN</h3>
+ <div class="card" id="adminUnlockCard"><h3 style="margin:2px 0">🔐 Admin</h3>
+  <p class="small" id="adminModeStatus"></p>
+  <div id="adminUnlockBox">
+   <label>Admin profile</label><select id="adminProfileSel"></select>
+   <label>Admin PIN</label><input id="adminUnlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+   <button class="secondary" style="width:100%;margin-top:10px" onclick="unlockAdmin()">Unlock admin mode</button>
+   <p class="small">Admin fields stay hidden until an admin profile is selected. <b>First admin:</b> select profile + PIN. <b>Second admin:</b> selecting that profile unlocks admin fields without the PIN — ⚠️ anyone who selects the second admin profile can access them, so choose a trusted person. Changing admins/PIN and full reset still need the first admin PIN.</p>
+  </div>
+  <button class="danger hidden" id="adminLockBtn" style="width:100%" onclick="lockAdmin()">Lock admin mode</button></div>
+ <div class="card adminOnly hidden" id="adminSettingsCard"><h3 style="margin:2px 0">🔐 Admins &amp; PIN</h3>
   <p class="small" id="pinStatus"></p>
-  <label>New PIN (4–8 digits)</label>
+  <p class="small">Simplest: <b>one shared admin PIN</b> — share it only with the second admin; anyone who knows the PIN can access admin actions. Or give the second admin their own PIN below. Either PIN approves history edit/delete, manual results and clear-data. PINs are stored hashed on this device only and never sync in plain text, so set the same PIN(s) on each admin phone.</p>
+  <label>First admin profile</label><select id="admin1Key"></select><label>First admin name</label><input id="admin1Name" placeholder="e.g. Rudresh">
+  <label>Shared / first admin PIN (4–8 digits)</label>
   <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
   <div class="row" style="margin-top:10px">
-   <button class="secondary" onclick="setAdminPin()">Set / change PIN</button>
-   <button class="danger" onclick="removeAdminPin()">Remove PIN</button></div>
-  <p class="small">When set, the PIN is required on this device to delete results, teams, players or custom challenges. It is stored hashed only on this device — it does not sync, so each phone can have its own.</p></div>
+   <button class="secondary" onclick="setAdminPin()">Set / change shared PIN</button>
+   <button class="danger" onclick="removeAdminPin()">Remove shared PIN</button></div>
+  <label>Second admin profile</label><select id="admin2Key"></select><label>Second admin name</label><input id="admin2Name" placeholder="Second admin player">
+  <label>Second admin PIN (optional, 4–8 digits)</label>
+  <input id="pin2Input" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <div class="row" style="margin-top:10px">
+   <button class="secondary" onclick="setSecondAdmin()">Add / update second admin</button>
+   <button class="danger" onclick="removeSecondAdmin()">Remove second admin</button></div>
+  <p class="small">The second admin cannot remove the first admin or the shared PIN.</p></div>
+ <div class="card adminOnly hidden" id="clearCard"><h3 style="margin:2px 0">🧹 Clear data (admin)</h3>
+  <p class="small">Set an admin PIN above first. Clearing syncs to the room so friends' phones clear too.</p>
+  <div class="row"><button class="danger" onclick="clearToday()">Delete today's matches</button>
+  <button class="danger" onclick="clearAllHistory()">Clear all history</button></div>
+  <button class="danger" style="width:100%;margin-top:10px" onclick="fullReset()">Full reset room data</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="newSession()">Start new rotation session</button></div>
+ <div class="card"><h3 style="margin:2px 0">Weekly teams (partner rotation)</h3>
+  <p class="small">Build this week's pair from existing players — photos and individual records carry over. Previous teams containing either player become inactive, not deleted.</p>
+  <label>Team name</label><input id="weekTeamName" placeholder="e.g. Smashers">
+  <label>Player 1</label><select id="weekP1"></select>
+  <label>Player 2</label><select id="weekP2"></select>
+  <button style="width:100%;margin-top:12px" onclick="createWeeklyTeam()">＋ Create weekly team</button></div>
  <div id="teamList"></div>
  <div class="card"><h3 style="margin:2px 0">Add a team (doubles)</h3>
   <label>Team name</label><input id="newTeamName" placeholder="e.g. Team D">
@@ -252,10 +312,10 @@ function defaultState(){return{teams:[
  {id:uid(),name:'Team A',color:COLORS[0],players:['Player 1','Player 2']},
  {id:uid(),name:'Team B',color:COLORS[1],players:['Player 3','Player 4']},
  {id:uid(),name:'Team C',color:COLORS[2],players:['Player 5','Player 6']}],
- solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0}}
+ solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',setupKind:'teams',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0,tombstones:{matchIds:[],clearedBefore:0,resetAt:0},session:null,admins:{primaryName:'',secondName:'',primaryKey:'',secondKey:''}}}
 var state=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));
- if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.customChallenges=s.customChallenges||[];s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
+ if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.customChallenges=s.customChallenges||[];s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.setupKind=s.setupKind||'teams';s.tombstones=s.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};s.admins=s.admins||{primaryName:'',secondName:''};s.session=s.session||null;s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
  return defaultState()}
 function save(){if(!(window.sync&&sync.applying)){state._v=(state._v||0)+1;state._updatedAt=Date.now();state._device=deviceId}
  try{localStorage.setItem(KEY,JSON.stringify(state))}
@@ -271,10 +331,18 @@ function avatarHTML(key,name,color,size){
  if(ph)return '<img class="avatar" width="'+size+'" height="'+size+'" src="'+ph+'" alt="" style="outline:2px solid '+col+'">';
  return '<span class="initials" style="width:'+size+'px;height:'+size+'px;background:'+softColor(col)+';color:'+col+';outline:2px solid '+col+
   ';font-size:'+Math.max(11,Math.round(size*0.38))+'px">'+esc(initials(name))+'</span>'}
-function allPlayers(){var out=[];
+function teamPlayerKeys(t){return t.playerKeys||t.players.map(function(p,i){return 'r:'+t.id+':'+i})}
+function knownPlayerName(key){
+ for(var i=0;i<state.teams.length;i++){var t=state.teams[i],ks=teamPlayerKeys(t);
+  for(var j=0;j<ks.length;j++)if(ks[j]===key)return t.players[j]}
+ for(var k=0;k<state.solo.length;k++)if('s:'+state.solo[k].id===key)return state.solo[k].name;
+ return null}
+function allPlayers(){var out=[],seen={};
  state.teams.forEach(function(t){t.players.forEach(function(p,i){
-  out.push({key:'r:'+t.id+':'+i,name:p,sub:t.name,color:t.color})})});
- state.solo.forEach(function(p){out.push({key:'s:'+p.id,name:p.name,sub:'Singles',color:'#2ee6a8'})});
+  var key=teamPlayerKeys(t)[i];if(seen[key])return;seen[key]=1;
+  out.push({key:key,name:p,sub:t.name,color:t.color})})});
+ state.solo.forEach(function(p){var key='s:'+p.id;if(seen[key])return;seen[key]=1;
+  out.push({key:key,name:p.name,sub:'Singles',color:'#2ee6a8'})});
  return out}
 function playerByKey(k){var a=allPlayers();
  for(var i=0;i<a.length;i++)if(a[i].key===k)return a[i];return null}
@@ -283,9 +351,12 @@ function showTab(t){['match','table','stats','history','teams'].forEach(function
  document.getElementById('nav-'+x).classList.toggle('on',x===t)});render()}
 function setTarget(t){state.target=t;save();renderSetup()}
 function setMode(m){state.mode=m;save();renderSetup()}
+function setSetupKind(k){state.setupKind=k;save();renderSetup()}
 function sideOptions(){return state.mode==='singles'
  ?allPlayers().map(function(p){return{value:p.key,label:p.name+' ('+p.sub+')'}})
- :state.teams.map(function(t){return{value:t.id,label:t.name}})}
+ :activeTeams().map(function(t){return{value:t.id,label:t.name+' ('+t.players.join(' & ')+')'}})}
+function activeTeams(){var a=state.teams.filter(function(t){return t.active!==false});
+ return a.length>=2?a:state.teams}
 function renderSetup(){
  document.getElementById('t15').classList.toggle('on',state.target===15);
  document.getElementById('t21').classList.toggle('on',state.target===21);
@@ -300,28 +371,79 @@ function renderSetup(){
   el.value=ok?cur:(opts[idx]||opts[0]).value});
  var a=document.getElementById('selA'),b=document.getElementById('selB');
  if(a.value===b.value){for(var i=0;i<opts.length;i++)if(opts[i].value!==a.value){b.value=opts[i].value;break}}
+ var flex=state.mode==='doubles'&&state.setupKind==='flex';
+ document.getElementById('setupKindWrap').classList.toggle('hidden',state.mode!=='doubles');
+ document.getElementById('setupTeams').classList.toggle('hidden',flex);
+ document.getElementById('setupFlex').classList.toggle('hidden',!flex);
+ document.getElementById('kindTeams').classList.toggle('on',!flex);
+ document.getElementById('kindFlex').classList.toggle('on',flex);
+ var players=allPlayers();
+ ['flexA1','flexA2','flexB1','flexB2'].forEach(function(id,idx){
+  var el=document.getElementById(id);if(!el)return;var cur=el.value;
+  el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
+  el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key;
+  el.onchange=renderWaiting});
+ renderWaiting();
+ // manual result selects
+ var manMode=document.getElementById('manMode');
+ if(manMode){var mm=manMode.value;
+  var mopts=mm==='singles'?players.map(function(pl){return{value:pl.key,label:pl.name}})
+   :activeTeams().map(function(t){return{value:t.id,label:t.name}});
+  ['manA','manB'].forEach(function(id,idx){var el=document.getElementById(id),cur=el.value;
+   el.innerHTML=mopts.map(function(o){return '<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>'}).join('');
+   el.value=mopts.some(function(o){return o.value===cur})?cur:(mopts[idx]||mopts[0]||{}).value});
+  manMode.onchange=renderSetup}
+ ['weekP1','weekP2'].forEach(function(id,idx){var el=document.getElementById(id);if(!el)return;
+  var cur=el.value;
+  el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
+  el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key});
 }
+function flexKeys(){return['flexA1','flexA2','flexB1','flexB2'].map(function(id){
+ var el=document.getElementById(id);return el?el.value:''})}
+function renderWaiting(){var el=document.getElementById('waitingInfo');if(!el)return;
+ var chosen=flexKeys();
+ var waiting=allPlayers().filter(function(p){return chosen.indexOf(p.key)<0});
+ el.textContent=waiting.length?'Waiting / available: '+waiting.map(function(p){return p.name}).join(', ')+
+  '. After the match the waiting player comes in and a replaced player joins the queue.'
+  :'No waiting players — add players in Teams for rotation.'}
 function sideSnapshot(mode,key){
  if(mode==='singles'){var p=playerByKey(key);if(!p)return null;
   return{key:key,name:p.name,sub:p.sub,color:p.color,
    players:[{key:p.key,name:p.name}]}}
+ if(key.indexOf('pair:')===0){var ks=key.slice(5).split('|');
+  var ps=ks.map(function(k){var pl=playerByKey(k);
+   return{key:k,name:pl?pl.name:(knownPlayerName(k)||'Player')}});
+  return{key:'pair:'+ks.slice().sort().join('|'),
+   name:ps.map(function(x){return x.name}).join(' & '),
+   sub:'Flexible pair',color:COLORS[Math.abs(ks.join('').split('').reduce(function(a,c){return a+c.charCodeAt(0)},0))%COLORS.length],
+   players:ps}}
  var t=team(key);if(!t)return null;
  return{key:key,name:t.name,sub:t.players.join(' & '),color:t.color,
-  players:t.players.map(function(n,i){return{key:'r:'+t.id+':'+i,name:n}})}}
+  players:t.players.map(function(n,i){return{key:teamPlayerKeys(t)[i],name:n}})}}
 function startMatch(mode,aKey,bKey,target){
  mode=mode||state.mode;
+ if(!aKey&&mode==='doubles'&&state.setupKind==='flex'){
+  var fk=flexKeys();
+  if(new Set(fk).size!==4){alert('Pick 4 different players');return}
+  aKey='pair:'+fk[0]+'|'+fk[1];bKey='pair:'+fk[2]+'|'+fk[3]}
  aKey=aKey||document.getElementById('selA').value;
  bKey=bKey||document.getElementById('selB').value;
  if(aKey===bKey){alert(state.mode==='singles'?'Pick two different players':'Pick two different teams');return}
  var A=sideSnapshot(mode,aKey),B=sideSnapshot(mode,bKey);
  if(!A||!B){alert('Selection no longer exists');render();return}
  state.live={mode:mode,A:A,B:B,target:target||state.target,scoreA:0,scoreB:0,
-  serve:'A',deuce:false,streakTeam:null,streak:0,history:[]};
+  serve:'A',deuce:false,streakTeam:null,streak:0,history:[],scorers:{},unknownA:0,unknownB:0,lastScorer:null};
  state.lastFinished=null;save();render()}
-function point(side){var l=state.live;if(!l)return;
+function point(side,scorerKey){var l=state.live;if(!l)return;
+ l.scorers=l.scorers||{};l.unknownA=l.unknownA||0;l.unknownB=l.unknownB||0;
  l.history.push({scoreA:l.scoreA,scoreB:l.scoreB,serve:l.serve,deuce:l.deuce,
-  streakTeam:l.streakTeam,streak:l.streak});
+  streakTeam:l.streakTeam,streak:l.streak,scorers:JSON.parse(JSON.stringify(l.scorers)),
+  unknownA:l.unknownA,unknownB:l.unknownB,lastScorer:l.lastScorer||null});
  if(side==='A')l.scoreA++;else l.scoreB++;l.serve=side;
+ if(l.mode==='singles'){var sp=(side==='A'?l.A:l.B).players[0];
+  l.scorers[sp.key]=(l.scorers[sp.key]||0)+1;l.lastScorer=sp.key}
+ else if(scorerKey){l.scorers[scorerKey]=(l.scorers[scorerKey]||0)+1;l.lastScorer=scorerKey}
+ else{if(side==='A')l.unknownA++;else l.unknownB++;l.lastScorer=null}
  var T=l.target,gp=T-1;
  if(!l.deuce&&l.scoreA>=gp&&l.scoreB>=gp){l.deuce=true;l.streakTeam=null;l.streak=0}
  else if(l.deuce){
@@ -331,29 +453,89 @@ function point(side){var l=state.live;if(!l)return;
  else if(l.scoreA>=T&&l.scoreB<=T-2)winner='A';
  else if(l.scoreB>=T&&l.scoreA<=T-2)winner='B';
  if(winner)finishMatch(winner);else{save();render()}}
+function ensureSession(now){
+ now=now||Date.now();
+ if(!state.session||now-(state.session.lastAt||0)>4*3600*1000||
+    new Date(now).toDateString()!==new Date(state.session.lastAt||now).toDateString()){
+  state.session={id:uid(),lastAt:now,seq:0,streaks:{},lastSeq:{}}}
+ return state.session}
+function newSession(){state.session={id:uid(),lastAt:Date.now(),seq:0,streaks:{},lastSeq:{}};
+ save();render();alert('New rotation session started — twice-then-rest counting resets.')}
+function sideLabel(mode,key){
+ if(mode==='singles'){var p=playerByKey(key);return p?p.name:(knownPlayerName(key)||'Player')}
+ if(key.indexOf('pair:')===0)return key.slice(5).split('|').map(function(k){
+  var p=playerByKey(k);return p?p.name:(knownPlayerName(k)||'Player')}).join(' & ');
+ var t=team(key);return t?t.name:key}
+function computeRotation(m){
+ var ses=ensureSession(new Date(m.date).getTime());
+ ses.seq++;ses.lastAt=new Date(m.date).getTime();
+ var prevSeq=ses.seq-1;
+ function played(keys){keys.forEach(function(k){
+   ses.streaks[k]=(ses.lastSeq[k]===prevSeq)?(ses.streaks[k]||0)+1:1;
+   ses.lastSeq[k]=ses.seq});
+  Object.keys(ses.streaks).forEach(function(k){
+   if(keys.indexOf(k)<0&&ses.lastSeq[k]!==ses.seq)ses.streaks[k]=0})}
+ function waitingKeys(all,exclude){
+  return all.filter(function(k){return exclude.indexOf(k)<0})
+   .sort(function(a,b){return (ses.lastSeq[a]||0)-(ses.lastSeq[b]||0)})}
+ var rot={sessionId:ses.id};
+ if(m.mode==='doubles'&&m.A.key.indexOf('pair:')===0){
+  var allP=allPlayers().map(function(p){return p.key});
+  var inMatch=m.A.players.concat(m.B.players).map(function(p){return p.key});
+  played(inMatch);
+  var winSide=m.winnerKey===m.A.key?m.A:m.B;
+  var loseSide=m.winnerKey===m.A.key?m.B:m.A;
+  rot.winnerStreak=Math.max.apply(null,winSide.players.map(function(p){return ses.streaks[p.key]||1}));
+  var wait=waitingKeys(allP,inMatch);
+  if(wait.length){
+   var incoming=wait[0];
+   var replace=loseSide.players.slice().sort(function(a,b){
+     return (ses.streaks[b.key]||0)-(ses.streaks[a.key]||0)})[0];
+   var remaining=loseSide.players.filter(function(p){return p.key!==replace.key})[0];
+   rot.nextAKey=winSide.key;
+   rot.nextBKey='pair:'+remaining.key+'|'+incoming;
+   rot.incomingKey=incoming;rot.restingKey=replace.key;
+   rot.note=sideLabel('singles',incoming)+' comes in; '+replace.name+' rests. Waiting next: '+replace.name+
+    (allP.length===5?' (with 5 players a 3rd match in a row is sometimes unavoidable)':'');
+  }else{rot.nextAKey=m.A.key;rot.nextBKey=m.B.key;rot.note='Rematch — no waiting players'}
+  rot.nextLabel=sideLabel('doubles',rot.nextAKey)+' vs '+sideLabel('doubles',rot.nextBKey);
+  return rot}
+ var keys=[m.A.key,m.B.key];played(keys);
+ var loserKey=m.winnerKey===m.A.key?m.B.key:m.A.key;
+ rot.winnerStreak=ses.streaks[m.winnerKey]||1;
+ var all=m.mode==='singles'?allPlayers().map(function(p){return p.key})
+  :activeTeams().map(function(t){return t.id});
+ var wait2=waitingKeys(all,keys);
+ if(!wait2.length){rot.nextAKey=m.A.key;rot.nextBKey=m.B.key;
+  rot.note='Rematch — only two '+(m.mode==='singles'?'players':'teams')}
+ else if(rot.winnerStreak<2){
+  rot.nextAKey=m.winnerKey;rot.nextBKey=wait2[0];
+  rot.note=sideLabel(m.mode,m.winnerKey)+' has played 1 match in a row in this session — winner stays'}
+ else{
+  rot.nextAKey=loserKey;rot.nextBKey=wait2[0];rot.restingKey=m.winnerKey;
+  rot.note=sideLabel(m.mode,m.winnerKey)+' has played 2 matches in a row in this session, so '+
+   sideLabel(m.mode,m.winnerKey)+' rests next'}
+ rot.nextLabel=sideLabel(m.mode,rot.nextAKey)+' vs '+sideLabel(m.mode,rot.nextBKey);
+ return rot}
 function finishMatch(winner){var l=state.live;
  var m={id:uid(),date:new Date().toISOString(),mode:l.mode,target:l.target,
   A:l.A,B:l.B,scoreA:l.scoreA,scoreB:l.scoreB,
+  scorers:l.scorers||{},unknownA:l.unknownA||0,unknownB:l.unknownB||0,
   winnerKey:winner==='A'?l.A.key:l.B.key};
+ m.rotation=computeRotation(m);
  state.matches.unshift(m);state.lastFinished=m;state.live=null;save();render();
  if(navigator.vibrate)navigator.vibrate([120,60,180])}
 function undo(){var l=state.live;if(!l||!l.history.length)return;
  var p=l.history.pop();l.scoreA=p.scoreA;l.scoreB=p.scoreB;l.serve=p.serve;
- l.deuce=p.deuce;l.streakTeam=p.streakTeam;l.streak=p.streak;save();render()}
+ l.deuce=p.deuce;l.streakTeam=p.streakTeam;l.streak=p.streak;l.scorers=p.scorers||{};l.unknownA=p.unknownA||0;l.unknownB=p.unknownB||0;l.lastScorer=p.lastScorer||null;save();render()}
 function resetLive(){var l=state.live;if(!l)return;
  if(!confirm('Reset this match to 0–0?'))return;
  startMatch(l.mode,l.A.key,l.B.key,l.target)}
 function abandon(){if(!confirm('Abandon this match without saving?'))return;
  state.live=null;save();render()}
-function nextWaiting(m){
- if(m.mode==='singles'){var ps=allPlayers().filter(function(p){
-   return p.key!==m.A.key&&p.key!==m.B.key});
-  return ps.length?{key:ps[0].key,name:ps[0].name}:null}
- var others=state.teams.filter(function(t){return t.id!==m.A.key&&t.id!==m.B.key});
- return others.length?{key:others[0].id,name:others[0].name}:null}
-function winnerStays(){var m=state.lastFinished;if(!m)return;
- var nxt=nextWaiting(m);if(!nxt)return;
- startMatch(m.mode,m.winnerKey,nxt.key,m.target)}
+function nextWaiting(m){return m.rotation||null}
+function winnerStays(){var m=state.lastFinished;if(!m||!m.rotation)return;
+ startMatch(m.mode,m.rotation.nextAKey,m.rotation.nextBKey,m.target)}
 function rematch(){var m=state.lastFinished;if(m)startMatch(m.mode,m.A.key,m.B.key,m.target)}
 function panelHTML(S,score,side,l){
  var avatars=S.players.map(function(p){
@@ -362,12 +544,25 @@ function panelHTML(S,score,side,l){
    ?'<div><span class="badge">1 in a row · next wins!</span></div>':'';
  var mp=(!l.deuce&&score===l.target-1)
    ?'<div><span class="badge">Match point</span></div>':'';
+ var scorerRows='';
+ if(l.mode==='doubles'){
+  scorerRows=S.players.map(function(p){
+   var pts=(l.scorers||{})[p.key]||0;
+   return '<div class="scorerrow'+(l.lastScorer===p.key?' last':'')+'" '+
+    'onclick="event.stopPropagation();point(\''+side+'\',\''+p.key+'\')">'+
+    avatarHTML(p.key,p.name,S.color,46)+
+    '<span class="sname">'+esc(p.name)+'<div class="small">tap = individual point</div></span>'+
+    '<span class="spts" style="color:'+S.color+'">'+pts+'</span></div>'}).join('');
+  var unk=side==='A'?(l.unknownA||0):(l.unknownB||0);
+  if(unk)scorerRows+='<div class="small" style="margin-top:6px">Unknown scorer: '+unk+'</div>'}
  return '<div class="vsavatars">'+avatars+'</div>'+
   '<div class="tname" style="color:'+S.color+'">'+esc(S.name)+'</div>'+
   '<div class="players">'+esc(S.sub)+'</div>'+
   '<div class="score" style="color:'+S.color+'">'+score+'</div>'+
   '<div class="serve">'+(l.serve===side?'<span class="badge" style="background:'+S.color+';color:'+onColor(S.color)+'">● Serving</span>':'')+'</div>'+mp+streak+
-  '<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-top:8px">Tap for point</div>'}
+  scorerRows+
+  '<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-top:8px">'+
+  (l.mode==='doubles'?'Tap panel = quick unknown point':'Tap for point')+'</div>'}
 function renderLive(){var l=state.live;
  document.getElementById('setup').classList.toggle('hidden',!!l||!!state.lastFinished);
  document.getElementById('live').classList.toggle('hidden',!l);
@@ -378,7 +573,9 @@ function renderLive(){var l=state.live;
   fin.innerHTML='<div class="bigwin">🏆 '+esc(wName)+' wins!</div>'+
    '<p class="center small">'+(m.mode==='singles'?'Singles':'Doubles')+' · '+m.target+' points</p>'+
    '<p class="center" style="font-size:20px">'+esc(m.A.name)+' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+'</p>'+
-   (nxt?'<button style="width:100%;margin:6px 0" onclick="winnerStays()">👑 Winner stays vs '+esc(nxt.name)+'</button>':'')+
+   '<p class="center small">'+esc(breakdownText(m))+'</p>'+
+   (nxt?'<p class="center small">'+esc(nxt.note||'')+'</p>'+
+    '<button style="width:100%;margin:6px 0" onclick="winnerStays()">▶ Next: '+esc(nxt.nextLabel)+'</button>':'')+
    '<div class="row"><button class="secondary" onclick="rematch()">Rematch</button>'+
    '<button class="secondary" onclick="state.lastFinished=null;save();render()">New match</button></div>';
  }else fin.classList.add('hidden');
@@ -388,19 +585,30 @@ function renderLive(){var l=state.live;
  pa.style.background=softColor(l.A.color);pa.style.outline='2px solid '+l.A.color;pb.style.background=softColor(l.B.color);pb.style.outline='2px solid '+l.B.color;
  pa.innerHTML=panelHTML(l.A,l.scoreA,'A',l);
  pb.innerHTML=panelHTML(l.B,l.scoreB,'B',l)}
+function breakdownText(m){
+ if(m.mode==='singles')return 'Individual points — '+m.A.players[0].name+': '+m.scoreA+' · '+m.B.players[0].name+': '+m.scoreB;
+ if(!m.scorers)return 'Individual points not tracked (old match) — team score credited to both players';
+ function side(S,unk){return S.name+': '+S.players.map(function(p){
+   return p.name+' '+((m.scorers||{})[p.key]||0)}).join(' · ')+(unk?' · unknown '+unk:'')}
+ return 'Individual points — '+side(m.A,m.unknownA||0)+' | '+side(m.B,m.unknownB||0)}
 function stats(list){var T={},P={};list=list||state.matches;
  state.teams.forEach(function(t){T[t.id]={id:t.id,name:t.name,color:t.color,p:0,w:0,l:0,pf:0,pa:0,pts:0}});
  function prec(p,teamName){if(!P[p.key])P[p.key]={key:p.key,name:p.name,team:teamName,
-   sp:0,sw:0,sl:0,dp:0,dw:0,dl:0,pf:0,pa:0,spf:0,spa:0,dpf:0,dpa:0};return P[p.key]}
+   sp:0,sw:0,sl:0,dp:0,dw:0,dl:0,pf:0,pa:0,spf:0,spa:0,dpf:0,dpa:0,ind:0,scorerPts:0};return P[p.key]}
  list.forEach(function(m){
   [[m.A,m.scoreA,m.scoreB],[m.B,m.scoreB,m.scoreA]].forEach(function(x){
    var S=x[0],won=m.winnerKey===S.key;
    if(m.mode==='doubles'){
-    if(!T[S.key])T[S.key]={id:S.key,name:S.name+' (removed)',color:'#666',p:0,w:0,l:0,pf:0,pa:0,pts:0};
+    if(!T[S.key])T[S.key]={id:S.key,name:S.key.indexOf('pair:')===0?S.name:S.name+' (removed)',color:S.color||'#666',p:0,w:0,l:0,pf:0,pa:0,pts:0};
     var s=T[S.key];s.p++;s.pf+=x[1];s.pa+=x[2];
     if(won){s.w++;s.pts+=2}else s.l++}
    S.players.forEach(function(p){var q=prec(p,m.mode==='doubles'?S.name:'Singles');
     q.name=p.name;q.pf+=x[1];q.pa+=x[2];
+    if(m.mode==='singles'){q.ind+=x[1];q.scorerPts+=x[1]}
+    else if(m.scorers){var credited=m.scorers[p.key]||0;
+     var unk=(S===m.A?(m.unknownA||0):(m.unknownB||0));
+     q.ind+=credited;q.scorerPts+=credited+unk}
+    else q.scorerPts+=x[1];
     if(m.mode==='singles'){q.sp++;q.spf+=x[1];q.spa+=x[2];if(won)q.sw++;else q.sl++}
     else{q.dp++;q.dpf+=x[1];q.dpa+=x[2];if(won)q.dw++;else q.dl++}})})});
  // include current players with no matches yet
@@ -419,7 +627,8 @@ function stats(list){var T={},P={};list=list||state.matches;
    return{p:p.sp,w:p.sw,pts:p.sw*2,diff:p.spf-p.spa,pf:p.spf}})),
   players:players.slice().sort(rankSort(function(p){
    return{p:p.sp+p.dp,w:p.sw+p.dw,pts:(p.sw+p.dw)*2,diff:p.pf-p.pa,pf:p.pf}}))}}
-var tableView='doubles';
+var tableView='overall',doublesPeriod='all';
+function setDoublesPeriod(v){doublesPeriod=v;renderTable()}
 function setTableView(v){tableView=v;renderTable()}
 function diffTxt(pf,pa){var d=pf-pa;return (d>0?'+':'')+d}
 function renderTable(){var s=stats();
@@ -427,8 +636,15 @@ function renderTable(){var s=stats();
   var card=document.getElementById('table-'+v),btn=document.getElementById('tt-'+v);
   if(card)card.classList.toggle('hidden',tableView!==v);
   if(btn)btn.classList.toggle('on',tableView===v)});
- document.getElementById('teamTable').innerHTML='<table><tr><th># Team</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
-  s.teams.map(function(t,i){return '<tr class="'+(i===0&&t.w>0?'first':'')+'"><td>'+(i+1)+'. <span style="color:'+t.color+'">●</span> '+esc(t.name)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+t.pf+'</td><td>'+t.pa+'</td><td>'+diffTxt(t.pf,t.pa)+'</td><td><b>'+t.pts+'</b></td></tr>'}).join('')+'</table>';
+ var dpWeek=document.getElementById('dp-week'),dpAll=document.getElementById('dp-all');
+ if(dpWeek){dpWeek.classList.toggle('on',doublesPeriod==='week');dpAll.classList.toggle('on',doublesPeriod==='all')}
+ var pairStats=doublesPeriod==='week'?stats(matchesBetween(weekStartOf(new Date()),
+   new Date(weekStartOf(new Date()).getTime()+7*864e5))):s;
+ var pairRows=pairStats.teams.filter(function(t){return t.p>0});
+ document.getElementById('teamTable').innerHTML=pairRows.length?
+  '<table><tr><th># Pair / Team</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
+  pairRows.map(function(t,i){return '<tr class="'+(i===0&&t.w>0?'first':'')+'"><td>'+(i+1)+'. <span style="color:'+t.color+'">●</span> '+esc(t.name)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+t.pf+'</td><td>'+t.pa+'</td><td>'+diffTxt(t.pf,t.pa)+'</td><td><b>'+t.pts+'</b></td></tr>'}).join('')+'</table>'
+  :'<p class="small">No doubles pairs played in this period yet.</p>';
  document.getElementById('singlesTable').innerHTML=s.singles.length?
   '<table><tr><th># Player</th><th>P</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
   s.singles.map(function(p,i){return '<tr class="'+(i===0&&p.sw>0?'first':'')+'"><td><span class="vsavatars">'+
@@ -438,17 +654,32 @@ function renderTable(){var s=stats();
    '<td>'+diffTxt(p.spf,p.spa)+'</td><td><b>'+(p.sw*2)+'</b></td></tr>'}).join('')+'</table>'
   :'<p class="small">No singles matches yet. Play a singles match and the ranking will appear here.</p>';
  document.getElementById('playerTable').innerHTML=
-  '<table><tr><th>Player</th><th>Singles</th><th>Doubles</th><th>Total</th><th>Win%</th><th>Diff</th></tr>'+
+  '<table><tr><th>Player</th><th>Singles</th><th>Doubles</th><th>Total</th><th>Win%</th><th>Ind. pts</th><th>Diff</th></tr>'+
   s.players.map(function(p){var tp=p.sp+p.dp,tw=p.sw+p.dw;
    return '<tr><td><span class="vsavatars">'+avatarHTML(p.key,p.name,'#1c4634',34)+
    '<span>'+esc(p.name)+'<div class="small">'+esc(p.team)+'</div></span></span></td>'+
    '<td>'+p.sw+'W–'+p.sl+'L</td><td>'+p.dw+'W–'+p.dl+'L</td>'+
    '<td><b>'+tw+'W–'+(tp-tw)+'L</b></td>'+
-   '<td>'+(tp?Math.round(tw/tp*100):0)+'%</td>'+
+   '<td>'+(tp?Math.round(tw/tp*100):0)+'%</td><td>'+p.ind+'</td>'+
    '<td>'+diffTxt(p.pf,p.pa)+'</td></tr>'}).join('')+'</table>'}
 function dayKey(iso){return new Date(iso).toDateString()}
 function matchLine(m){return esc(m.A.name)+' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+
  ' <span class="small">('+(m.mode==='singles'?'Singles':'Doubles')+')</span>'}
+var selectMode=false,selectedMatches={};
+function toggleSelectMode(){requireAdmin(function(){
+ selectMode=!selectMode;selectedMatches={};renderHistory()},true)}
+function toggleSelected(id,checked){if(checked)selectedMatches[id]=1;else delete selectedMatches[id]}
+function deleteSelected(){var ids=Object.keys(selectedMatches);
+ if(!ids.length){alert('Select at least one match');return}
+ requireAdmin(function(){if(!confirm('Delete '+ids.length+' selected match(es)?'))return;
+  tombstoneMatches(ids);
+  state.matches=state.matches.filter(function(m){return ids.indexOf(m.id)<0});
+  if(state.lastFinished&&ids.indexOf(state.lastFinished.id)>=0)state.lastFinished=null;
+  selectMode=false;selectedMatches={};save();render()},true)}
+function tombstoneMatches(ids){
+ state.tombstones=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
+ ids.forEach(function(id){if(state.tombstones.matchIds.indexOf(id)<0)
+  state.tombstones.matchIds.push(id)})}
 function renderHistory(){
  var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
  document.getElementById('todaySummary').innerHTML=today.length?
@@ -457,19 +688,67 @@ function renderHistory(){
  var html='',lastDay='';
  state.matches.forEach(function(m){var d=dayKey(m.date);
   if(d!==lastDay){html+='<h4 style="margin:14px 0 4px">'+esc(d)+'</h4>';lastDay=d}
-  html+='<div class="hist"><div class="vsavatars">'+
+  html+='<div class="hist">'+(selectMode?'<label class="checkrow"><input type="checkbox" '+
+   (selectedMatches[m.id]?'checked':'')+' onchange="toggleSelected(\''+m.id+'\',this.checked)"></label>':'')+
+   '<div class="vsavatars">'+
    avatarHTML(m.A.players[0].key,m.A.name,m.A.color,36)+
    '<div><span class="'+(m.winnerKey===m.A.key?'win':'')+'">'+esc(m.A.name)+'</span> <b>'+m.scoreA+'–'+m.scoreB+'</b> '+
    '<span class="'+(m.winnerKey===m.B.key?'win':'')+'">'+esc(m.B.name)+'</span>'+
    '<div class="small">'+(m.mode==='singles'?'👤 Singles':'👥 Doubles')+' · '+m.target+' points · '+
-   new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div></div>'+
+   new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div>'+
+   '<div class="small">'+esc(m.A.players.map(function(p){return p.name}).join(' & '))+' vs '+
+   esc(m.B.players.map(function(p){return p.name}).join(' & '))+'</div>'+
+   '<div class="small">'+esc(breakdownText(m))+'</div></div>'+
    avatarHTML(m.B.players[0].key,m.B.name,m.B.color,36)+'</div>'+
-   '<button class="danger smallbtn" onclick="deleteMatch(\''+m.id+'\')">Delete</button></div>'});
- document.getElementById('history').innerHTML=html}
-function deleteMatch(id){requirePin(function(){if(!confirm('Delete this result? Table will update.'))return;
+   (adminMode?'<div><button class="secondary smallbtn" onclick="editMatch(\''+m.id+'\')">Edit</button> '+
+   '<button class="danger smallbtn" onclick="deleteMatch(\''+m.id+'\')">Delete</button></div>':'')+'</div>'});
+ document.getElementById('history').innerHTML=html;
+ var sb=document.getElementById('selectModeBtn'),db=document.getElementById('deleteSelectedBtn');
+ if(sb)sb.textContent=selectMode?'Cancel selection':'Select matches (admin)';
+ if(db)db.classList.toggle('hidden',!selectMode)}
+function deleteMatch(id){requireAdmin(function(){if(!confirm('Delete this result? Table will update.'))return;
+ tombstoneMatches([id]);
  state.matches=state.matches.filter(function(m){return m.id!==id});
  if(state.lastFinished&&state.lastFinished.id===id)state.lastFinished=null;
- save();render()})}
+ save();render()},true)}
+function validFinal(a,b,target){
+ if(a===b)return false;
+ var hi=Math.max(a,b),lo=Math.min(a,b);
+ if(hi<target)return false;
+ if(lo>=target-1)return hi-lo===1||hi-lo===2;
+ return hi===target}
+function editMatch(id){requireAdmin(function(){
+ var m=state.matches.filter(function(x){return x.id===id})[0];if(!m)return;
+ var a=prompt('Score for '+m.A.name+':',m.scoreA);if(a===null)return;
+ var b=prompt('Score for '+m.B.name+':',m.scoreB);if(b===null)return;
+ a=parseInt(a,10);b=parseInt(b,10);
+ if(isNaN(a)||isNaN(b)||a<0||b<0||!validFinal(a,b,m.target||21)){
+  alert('Enter a valid final score for '+ (m.target||21) +' points with the 2-in-a-row deuce rule.');return}
+ m.scoreA=a;m.scoreB=b;m.winnerKey=a>b?m.A.key:m.B.key;
+ if(m.mode==='doubles'&&m.scorers){
+  var sumA=m.A.players.reduce(function(x,p){return x+(m.scorers[p.key]||0)},0)+(m.unknownA||0);
+  var sumB=m.B.players.reduce(function(x,p){return x+(m.scorers[p.key]||0)},0)+(m.unknownB||0);
+  if(sumA!==a)m.unknownA=Math.max(0,(m.unknownA||0)+(a-sumA));
+  if(sumB!==b)m.unknownB=Math.max(0,(m.unknownB||0)+(b-sumB))}
+ if(state.lastFinished&&state.lastFinished.id===id)state.lastFinished=m;
+ save();render();alert('Result updated')},true)}
+function addManualResult(){requireAdmin(function(){
+ var mode=document.getElementById('manMode').value;
+ var aKey=document.getElementById('manA').value,bKey=document.getElementById('manB').value;
+ var a=parseInt(document.getElementById('manScoreA').value,10);
+ var b=parseInt(document.getElementById('manScoreB').value,10);
+ var target=state.target||21;
+ if(aKey===bKey){alert('Pick two different sides');return}
+ if(isNaN(a)||isNaN(b)||!validFinal(a,b,target)){
+  alert('Enter a valid final score for '+target+' points with the 2-in-a-row deuce rule.');return}
+ var A=sideSnapshot(mode,aKey),B=sideSnapshot(mode,bKey);if(!A||!B)return;
+ var m={id:uid(),date:new Date().toISOString(),mode:mode,target:target,A:A,B:B,
+  scoreA:a,scoreB:b,scorers:{},unknownA:mode==='doubles'?a:0,unknownB:mode==='doubles'?b:0,
+  winnerKey:a>b?A.key:B.key,manual:true};
+ if(mode==='singles'){m.scorers[A.players[0].key]=a;m.scorers[B.players[0].key]=b}
+ m.rotation=computeRotation(m);
+ state.matches.unshift(m);state.lastFinished=m;save();render();
+ alert('Manual result added')},true)}
 function photoBtns(key){
  return '<div class="pbtns"><button class="secondary smallbtn" onclick="pickPhoto(\''+key+'\')">📷 '+
   (state.photos[key]?'Replace photo':'Add photo')+'</button>'+
@@ -477,23 +756,41 @@ function photoBtns(key){
 function renderTeams(){
  document.getElementById('teamList').innerHTML=state.teams.map(function(t,i){
   return '<div class="card"><div class="teamhead"><span class="dot" style="background:'+t.color+'"></span>'+
-  '<b>Team '+(i+1)+'</b></div>'+
+  '<b>Team '+(i+1)+'</b>'+(t.active===false?' <span class="chip">inactive / archived</span>':' <span class="chip on">active</span>')+'</div>'+
   '<label>Team name</label><input value="'+esc(t.name)+'" onchange="editTeam(\''+t.id+'\',this.value)">'+
-  t.players.map(function(p,pi){var key='r:'+t.id+':'+pi;
+  t.players.map(function(p,pi){var key=teamPlayerKeys(t)[pi];
    return '<div class="prow">'+avatarHTML(key,p,t.color,52)+
     '<input value="'+esc(p)+'" onchange="editPlayer(\''+t.id+'\','+pi+',this.value)"></div>'+photoBtns(key)}).join('')+
-  '<button class="danger" style="width:100%;margin-top:12px" '+(state.teams.length<=2?'disabled':'')+
-  ' onclick="removeTeam(\''+t.id+'\')">Remove team</button></div>'}).join('');
+  '<div class="row" style="margin-top:12px"><button class="secondary" onclick="toggleTeamActive(\''+t.id+'\')">'+
+  (t.active===false?'Reactivate team':'Archive team')+'</button>'+
+  (adminMode?'<button class="danger" '+(state.teams.length<=2?'disabled':'')+
+  ' onclick="removeTeam(\''+t.id+'\')">Remove team</button>':'')+'</div></div>'}).join('');
  document.getElementById('soloList').innerHTML=state.solo.length?state.solo.map(function(p){
   var key='s:'+p.id;
   return '<div class="prow">'+avatarHTML(key,p.name,'#2ee6a8',52)+
    '<input value="'+esc(p.name)+'" onchange="editSolo(\''+p.id+'\',this.value)">'+
-   '<button class="danger smallbtn" onclick="removeSolo(\''+p.id+'\')">✕</button></div>'+photoBtns(key)}).join('')
+   (adminMode?'<button class="danger smallbtn" onclick="removeSolo(\''+p.id+'\')">✕</button>':'')+'</div>'+photoBtns(key)}).join('')
   :'<p class="small">No standalone singles players yet.</p>'}
 function editTeam(id,v){var t=team(id);if(t&&v.trim()){t.name=v.trim();save();renderSetup();renderTable()}}
-function editPlayer(id,i,v){var t=team(id);if(t&&v.trim()){t.players[i]=v.trim();save();render()}}
+function editPlayer(id,i,v){var t=team(id);if(t&&v.trim()){var key=teamPlayerKeys(t)[i];
+ state.teams.forEach(function(x){teamPlayerKeys(x).forEach(function(k,j){
+  if(k===key)x.players[j]=v.trim()})});save();render()}}
 function editSolo(id,v){var p=state.solo.filter(function(x){return x.id===id})[0];
  if(p&&v.trim()){p.name=v.trim();save();render()}}
+function toggleTeamActive(id){var t=team(id);if(!t)return;
+ t.active=t.active===false?true:false;save();render()}
+function createWeeklyTeam(){
+ var name=document.getElementById('weekTeamName').value.trim();
+ var k1=document.getElementById('weekP1').value,k2=document.getElementById('weekP2').value;
+ if(k1===k2){alert('Pick two different players');return}
+ var p1=playerByKey(k1),p2=playerByKey(k2);if(!p1||!p2)return;
+ state.teams.forEach(function(t){
+  if(teamPlayerKeys(t).indexOf(k1)>=0||teamPlayerKeys(t).indexOf(k2)>=0)t.active=false});
+ state.teams.push({id:uid(),name:name||(p1.name+' & '+p2.name),
+  color:COLORS[state.teams.length%COLORS.length],players:[p1.name,p2.name],
+  playerKeys:[k1,k2],active:true,weekly:true});
+ document.getElementById('weekTeamName').value='';save();render();
+ alert('Weekly team created. Previous teams with these players are archived, records kept.')}
 function addTeam(){var n=document.getElementById('newTeamName').value.trim();
  var p1=document.getElementById('newP1').value.trim(),p2=document.getElementById('newP2').value.trim();
  if(!n){alert('Enter a team name');return}
@@ -501,7 +798,7 @@ function addTeam(){var n=document.getElementById('newTeamName').value.trim();
   players:[p1||'Player 1',p2||'Player 2']});
  document.getElementById('newTeamName').value='';document.getElementById('newP1').value='';
  document.getElementById('newP2').value='';save();render()}
-function removeTeam(id){requirePin(function(){removeTeamInner(id)})}
+function removeTeam(id){requireAdmin(function(){removeTeamInner(id)})}
 function removeTeamInner(id){if(state.teams.length<=2){alert('Minimum 2 teams');return}
  if(state.live&&state.live.mode==='doubles'&&(state.live.A.key===id||state.live.B.key===id)){
   alert('This team is in a live match. Finish or abandon it first.');return}
@@ -511,7 +808,7 @@ function addSolo(){var n=document.getElementById('newSolo').value.trim();
  if(!n){alert('Enter a player name');return}
  state.solo.push({id:uid(),name:n});
  document.getElementById('newSolo').value='';save();render()}
-function removeSolo(id){requirePin(function(){removeSoloInner(id)})}
+function removeSolo(id){requireAdmin(function(){removeSoloInner(id)})}
 function removeSoloInner(id){
  if(state.live&&state.live.mode==='singles'&&
    (state.live.A.key==='s:'+id||state.live.B.key==='s:'+id)){
@@ -587,7 +884,9 @@ function badgeHolders(now){
   .filter(function(r){return r.streak>=3});
  var streakTop=topBy(streakRows,null,function(r){return r.streak});
  var mvp=topBy(qualified,null,function(r){return r.diff});
- var scorer=topBy(all.filter(function(r){return r.pf>0}),null,function(r){return r.pf});
+ var scorerRows=stats().players.map(function(p){var t=pTotals(p);
+   t.scorerPts=p.scorerPts;t.ind=p.ind;return t}).filter(function(r){return r.scorerPts>0});
+ var scorer=topBy(scorerRows,null,function(r){return r.scorerPts});
  var defender=topBy(qualified,null,function(r){return -r.pa/r.p});
  // Most Consistent: lowest spread (std dev) of daily win % over 3+ days
  var consRows=all.map(function(r){
@@ -622,10 +921,10 @@ function badgeHolders(now){
   {id:'mvp',icon:'⭐',name:'MVP',desc:'Best all-time point difference (min 5 matches)',
    holders:holderList(mvp,function(r){return 'diff '+diffTxt(r.pf,r.pa)+' · '+rec(r)}),
    none:'None yet — needs a player with 5+ matches'},
-  {id:'scorer',icon:'🎯',name:'Top Scorer',desc:'Most points scored all-time',
-   holders:holderList(scorer,function(r){return r.pf+' points'}),
+  {id:'scorer',icon:'🎯',name:'Top Scorer',desc:'Most scorer points all-time (individual credited + unknown/old fallback)',
+   holders:holderList(scorer,function(r){return r.scorerPts+' scorer points · '+r.ind+' individual credited'}),
    none:'None yet — no points scored yet'},
-  {id:'defender',icon:'🛡️',name:'Best Defender',desc:'Fewest points conceded per match (min 5 matches)',
+  {id:'defender',icon:'🛡️',name:'Best Defender',desc:'Fewest team points conceded per match (min 5 matches; defence is shared)',
    holders:holderList(defender,function(r){return (r.pa/r.p).toFixed(1)+' conceded / match'}),
    none:'None yet — needs a player with 5+ matches'},
   {id:'consistent',icon:'📈',name:'Most Consistent',desc:'Steadiest daily win % across 3+ days played (higher daily average breaks a tie)',
@@ -710,8 +1009,11 @@ function renderProfiles(){
     '<div class="statbox"><b>'+p.sw+'–'+p.sl+'</b><span class="small">Singles W–L</span></div>'+
     '<div class="statbox"><b>'+p.dw+'–'+p.dl+'</b><span class="small">Doubles W–L</span></div>'+
     '<div class="statbox"><b>'+diffTxt(p.pf,p.pa)+'</b><span class="small">Point diff</span></div></div>'+
-    '<p class="small">Individual points: won (PF) <b>'+p.pf+'</b> · lost (PA) <b>'+p.pa+'</b>'+
-    ' · Singles PF '+p.spf+'/PA '+p.spa+' · Doubles PF '+p.dpf+'/PA '+p.dpa+'</p>'+
+    '<p class="small">Individual credited points: <b>'+p.ind+'</b> (tapped scorer in doubles + singles points)' +
+    ' · Top Scorer points: <b>'+p.scorerPts+'</b> (credited + unknown/old-match fallback)' +
+    '<br>Team points while playing: PF (points for) <b>'+p.pf+'</b> · PA (points against) <b>'+p.pa+'</b>' +
+    ' · Singles PF '+p.spf+'/PA '+p.spa+' · Doubles PF '+p.dpf+'/PA '+p.dpa +
+    '<br>Best Defender uses team PA per match, because defence is shared by the pair.</p>'+
     '<h3 style="margin:10px 0 4px">Badges held</h3>'+
     (badgesFor(p.key).length?badgesFor(p.key).map(function(b){return '<span class="chip on">'+b.icon+' '+esc(b.name)+'</span>'}).join('')
      :'<span class="small">No badge held yet — see Stats → Badges for current holders.</span>');
@@ -725,8 +1027,9 @@ function renderProfiles(){
   el.value=players.some(function(pl){return pl.key===cur})?cur:(players[x[1]]||players[0]||{}).key});
  [['h2hTA',0],['h2hTB',1]].forEach(function(x){var el=document.getElementById(x[0]);if(!el)return;
   var cur=el.value;
-  el.innerHTML=state.teams.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join('');
-  el.value=state.teams.some(function(t){return t.id===cur})?cur:(state.teams[x[1]]||state.teams[0]||{}).id});
+  var pairOpts=stats().teams.filter(function(t){return t.p>0});
+  el.innerHTML=pairOpts.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join('');
+  el.value=pairOpts.some(function(t){return t.id===cur})?cur:(pairOpts[x[1]]||pairOpts[0]||{}).id});
  renderH2H();renderTeamH2H()}
 function renderH2H(){var a=document.getElementById('h2hA'),b=document.getElementById('h2hB'),
  out=document.getElementById('h2hResult');if(!a||!b||!out)return;
@@ -753,7 +1056,7 @@ function renderTeamH2H(){var a=document.getElementById('h2hTA'),b=document.getEl
   if(!aSide||!bSide||aSide===bSide)return;n++;
   ap+=aSide==='A'?m.scoreA:m.scoreB;bp+=bSide==='A'?m.scoreA:m.scoreB;
   if(m.winnerKey===a.value)aw++;else bw++});
- var an=(team(a.value)||{}).name||'Team 1',bn=(team(b.value)||{}).name||'Team 2';
+ var an=sideLabel('doubles',a.value),bn=sideLabel('doubles',b.value);
  out.innerHTML='<p><b>'+esc(an)+' '+aw+'–'+bw+' '+esc(bn)+'</b> <span class="small">('+n+' doubles matches · points '+ap+'–'+bp+')</span></p>'}
 function periodMatches(){var now=new Date(),start=null;
  if(boardPeriod==='daily')start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -839,7 +1142,7 @@ function challengeHTML(c,customId){
   (c.who?' <span class="small">· '+esc(c.who)+'</span>':'')+'</span>'+
   '<span>'+(done?'✅ ':'')+Math.min(c.progress,c.target)+'/'+c.target+'</span></div>'+
   '<div class="prog"><div style="width:'+pct+'%"></div></div>'+
-  (customId?'<button class="danger smallbtn" onclick="deleteCustomChallenge(\''+customId+'\')">Delete</button>':'')+'</div>'}
+  (customId&&adminMode?'<button class="danger smallbtn" onclick="deleteCustomChallenge(\''+customId+'\')">Delete</button>':'')+'</div>'}
 function renderChallenges(){
  var el=document.getElementById('challengeList');if(!el)return;
  var wm=weekMatches();
@@ -860,40 +1163,165 @@ function addCustomChallenge(){
  state.customChallenges=state.customChallenges||[];
  state.customChallenges.push({id:uid(),name:name,metric:metric,target:target});
  document.getElementById('custName').value='';save();render()}
-function deleteCustomChallenge(id){requirePin(function(){
+function deleteCustomChallenge(id){requireAdmin(function(){
  if(!confirm('Delete this custom challenge?'))return;
  state.customChallenges=(state.customChallenges||[]).filter(function(c){return c.id!==id});
  save();render()})}
-/* Admin PIN (hashed, this device only) */
+/* Admin PINs (hashed, this device only; shared PIN = two admins) */
+var adminMode=sessionStorage.getItem('smashLogAdminMode')==='1';
+var adminLevel=sessionStorage.getItem('smashLogAdminLevel')||'';
+function adminProfiles(){
+ var a=state.admins||{},out=[];
+ if(a.primaryKey)out.push({key:a.primaryKey,name:a.primaryName||(playerByKey(a.primaryKey)||{}).name||'Admin 1'});
+ if(a.secondKey&&a.secondKey!==a.primaryKey)out.push({key:a.secondKey,
+  name:a.secondName||(playerByKey(a.secondKey)||{}).name||'Admin 2'});
+ return out}
+function applyAdminVisibility(){
+ // First-time setup: no PIN yet -> show settings so an admin can be created.
+ var show=adminMode||!anyPinSet();
+ document.querySelectorAll('.adminOnly').forEach(function(el){
+  el.classList.toggle('hidden',!show)});
+ var lock=document.getElementById('adminLockBtn');
+ if(lock)lock.classList.toggle('hidden',!adminMode);
+ var box=document.getElementById('adminUnlockBox');
+ if(box)box.classList.toggle('hidden',adminMode||!anyPinSet());
+ var st=document.getElementById('adminModeStatus');
+ if(st)st.textContent=adminMode?'🔓 Admin mode unlocked ('+(adminLevel==='second'?'second admin':'first admin')+') for this session. Edit/delete/clear fields are visible.'
+  :anyPinSet()?'🔒 Admin mode locked. Non-admins cannot see edit/delete/clear fields.'
+  :'No admin PIN set yet — set up up to 2 admin profiles below.';
+ var sel=document.getElementById('adminProfileSel');
+ if(sel){var profs=adminProfiles(),cur=sel.value;
+  var opts=profs.length?profs:allPlayers().map(function(p){return{key:p.key,name:p.name}});
+  sel.innerHTML=opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>'}).join('');
+  if(opts.some(function(o){return o.key===cur}))sel.value=cur}
+ [['admin1Key','primaryKey'],['admin2Key','secondKey']].forEach(function(x){
+  var el=document.getElementById(x[0]);if(!el)return;
+  var players=allPlayers(),cur2=el.value||(state.admins||{})[x[1]];
+  el.innerHTML='<option value="">— none —</option>'+players.map(function(pl){
+   return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
+  el.value=players.some(function(pl){return pl.key===cur2})?cur2:''})}
+function unlockAdmin(){
+ var sel=document.getElementById('adminProfileSel');
+ var a=state.admins||{},profs=adminProfiles();
+ if(profs.length&&sel&&!profs.some(function(p){return p.key===sel.value})){
+  alert('Select an admin profile');return}
+ var selected=sel?sel.value:'';
+ // Second admin: profile selection alone unlocks (trusted person warning in UI).
+ if(a.secondKey&&selected===a.secondKey&&selected!==a.primaryKey){
+  adminMode=true;adminLevel='second';
+  sessionStorage.setItem('smashLogAdminMode','1');
+  sessionStorage.setItem('smashLogAdminLevel','second');
+  render();alert('Admin mode unlocked as second admin for this session');return}
+ var v=document.getElementById('adminUnlockPin').value.trim();
+ if(!v){alert('First admin: enter your PIN');return}
+ hashPin(v).then(function(h){
+  if(h===pinHashStored()||h===pin2HashStored()){
+   adminMode=true;adminLevel='primary';
+   sessionStorage.setItem('smashLogAdminMode','1');
+   sessionStorage.setItem('smashLogAdminLevel','primary');
+   document.getElementById('adminUnlockPin').value='';render();
+   alert('Admin mode unlocked for this session')}
+  else alert('Wrong PIN')})}
+function lockAdmin(){adminMode=false;adminLevel='';sessionStorage.removeItem('smashLogAdminMode');sessionStorage.removeItem('smashLogAdminLevel');
+ selectMode=false;selectedMatches={};render()}
 function pinHashStored(){return localStorage.getItem('smashLogAdminPin')||''}
+function pin2HashStored(){return localStorage.getItem('smashLogAdminPin2')||''}
+function anyPinSet(){return !!(pinHashStored()||pin2HashStored())}
 function renderPinStatus(){var el=document.getElementById('pinStatus');if(!el)return;
- el.textContent=pinHashStored()?'🔐 Admin PIN is set on this device. Deletes ask for it.':
-  'No admin PIN set yet — deletes are not protected on this device.'}
+ var a=state.admins||{};
+ el.textContent=(pinHashStored()?'🔐 Shared/first admin PIN set'+(a.primaryName?' ('+a.primaryName+')':'')+'. ':'No shared admin PIN set yet. ')+
+  (pin2HashStored()?'Second admin PIN set'+(a.secondName?' ('+a.secondName+')':'')+'. Either PIN can access admin actions.':
+   'No second-admin PIN set — share the shared PIN only with the second admin, or add their own PIN below.');
+ var n1=document.getElementById('admin1Name'),n2=document.getElementById('admin2Name');
+ if(n1&&document.activeElement!==n1)n1.value=a.primaryName||'';
+ if(n2&&document.activeElement!==n2)n2.value=a.secondName||'';
+ applyAdminVisibility()}
+function hashPin(v){return sha256Hex('smashlog-pin:'+v)}
 function setAdminPin(){
  var v=document.getElementById('pinInput').value.trim();
  if(!/^\d{4,8}$/.test(v)){alert('PIN must be 4–8 digits');return}
- var apply=function(){sha256Hex('smashlog-pin:'+v).then(function(h){
+ var apply=function(){hashPin(v).then(function(h){
    localStorage.setItem('smashLogAdminPin',h);
-   document.getElementById('pinInput').value='';renderPinStatus();
-   alert('Admin PIN set on this device')})};
- if(pinHashStored())requirePin(apply);else apply()}
+   state.admins=state.admins||{};
+   state.admins.primaryKey=document.getElementById('admin1Key').value;
+   var ap=playerByKey(state.admins.primaryKey);
+   state.admins.primaryName=document.getElementById('admin1Name').value.trim()||(ap?ap.name:'');
+   adminMode=true;adminLevel='primary';sessionStorage.setItem('smashLogAdminMode','1');sessionStorage.setItem('smashLogAdminLevel','primary');
+   document.getElementById('pinInput').value='';save();renderPinStatus();
+   alert('Shared admin PIN set. Share it only with the second admin.')})};
+ if(pinHashStored())requirePin(apply,'primary');else apply()}
 function removeAdminPin(){
- if(!pinHashStored()){alert('No PIN set');return}
+ if(!pinHashStored()){alert('No shared PIN set');return}
  requirePin(function(){localStorage.removeItem('smashLogAdminPin');renderPinStatus();
-  alert('Admin PIN removed')})}
-function requirePin(cb){
- var stored=pinHashStored();if(!stored){cb();return}
- var v=prompt('🔐 Enter admin PIN to delete:');
+  alert('Shared admin PIN removed')},'primary')}
+function setSecondAdmin(){
+ var name=document.getElementById('admin2Name').value.trim();
+ var v=document.getElementById('pin2Input').value.trim();
+ if(v&&!/^\d{4,8}$/.test(v)){alert('Second PIN must be 4–8 digits');return}
+ var apply=function(){
+   state.admins=state.admins||{};
+   state.admins.secondKey=document.getElementById('admin2Key').value;
+   var sp=playerByKey(state.admins.secondKey);
+   state.admins.secondName=name||(sp?sp.name:'');
+   var done=function(){document.getElementById('pin2Input').value='';save();renderPinStatus();
+     alert('Second admin updated')};
+   if(v)hashPin(v).then(function(h){localStorage.setItem('smashLogAdminPin2',h);done()});
+   else done()};
+ if(anyPinSet())requireAdmin(apply,true,'primary');else apply()}
+function removeSecondAdmin(){
+ if(!pin2HashStored()&&!(state.admins&&state.admins.secondName)){alert('No second admin set');return}
+ requireAdmin(function(){localStorage.removeItem('smashLogAdminPin2');
+  if(state.admins){state.admins.secondName='';state.admins.secondKey=''}save();renderPinStatus();
+  alert('Second admin removed')},true,'primary')}
+function requirePin(cb,only){
+ var hashes=[];
+ if(only!=='second'&&pinHashStored())hashes.push(pinHashStored());
+ if(only!=='primary'&&pin2HashStored())hashes.push(pin2HashStored());
+ if(!hashes.length){cb();return}
+ var v=prompt('🔐 Enter admin PIN:');
  if(v===null)return;
- sha256Hex('smashlog-pin:'+v.trim()).then(function(h){
-  if(h===stored)cb();else alert('Wrong PIN — delete cancelled')})}
+ hashPin(v.trim()).then(function(h){
+  if(hashes.indexOf(h)>=0)cb();else alert('Wrong PIN — cancelled')})}
+function requireAdmin(cb,mustBeSet,level){
+ if(level==='primary'){
+  if(adminMode&&adminLevel==='primary'){cb();return}
+  if(!pinHashStored()){cb();return}
+  requirePin(cb,'primary');return}
+ if(adminMode){cb();return}
+ if(!anyPinSet()){
+  if(mustBeSet){alert('Set an admin PIN in Teams first — only admins can edit/delete history or clear data.');showTab('teams');return}
+  cb();return}
+ requirePin(cb)}
+function clearToday(){requireAdmin(function(){
+ var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
+ if(!today.length){alert('No matches today');return}
+ if(!confirm('Delete '+today.length+' match(es) from today? This syncs to the room.'))return;
+ tombstoneMatches(today.map(function(m){return m.id}));
+ state.matches=state.matches.filter(function(m){return dayKey(m.date)!==new Date().toDateString()});
+ if(state.lastFinished&&dayKey(state.lastFinished.date)===new Date().toDateString())state.lastFinished=null;
+ save();render();alert("Today's matches deleted")},true)}
+function clearAllHistory(){requireAdmin(function(){
+ if(!state.matches.length){alert('History is already empty');return}
+ if(!confirm('Clear ALL match history? Table, stats, badges and challenges reset. This syncs to the room.'))return;
+ tombstoneMatches(state.matches.map(function(m){return m.id}));
+ state.tombstones.clearedBefore=Date.now();
+ state.matches=[];state.lastFinished=null;state.live=null;state.session=null;
+ save();render();alert('All history cleared')},true)}
+function fullReset(){requireAdmin(function(){
+ var v=prompt('Full reset deletes teams, players, photos, history and challenges in this room. Type RESET to confirm:');
+ if(v!=='RESET'){if(v!==null)alert('Reset cancelled — type RESET exactly');return}
+ var keepTomb=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
+ keepTomb.clearedBefore=Date.now();keepTomb.resetAt=Date.now();
+ var admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};
+ state=defaultState();state.tombstones=keepTomb;state.admins=admins;
+ save();render();alert('Room data reset to defaults')},true,'primary')}
 
 function shareSummary(){var s=stats();
  var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
  var txt='🏸 Smash Log — '+new Date().toDateString()+'\n';
  txt+=today.length?today.map(function(m){return m.A.name+' '+m.scoreA+'–'+m.scoreB+' '+m.B.name+
-   ' ('+(m.mode==='singles'?'Singles':'Doubles')+')'}).join('\n'):'No matches today yet.';
- txt+='\n\n🏆 Doubles Table\n'+s.teams.map(function(t,i){
+   ' ('+(m.mode==='singles'?'Singles':'Doubles')+')\n  '+breakdownText(m)}).join('\n'):'No matches today yet.';
+ txt+='\n\n🏆 Doubles Pairs Table\n'+s.teams.filter(function(t){return t.p>0}).map(function(t,i){
    return (i+1)+'. '+t.name+' — P'+t.p+' '+t.w+'W/'+t.l+'L, PF '+t.pf+' PA '+t.pa+', diff '+diffTxt(t.pf,t.pa)+', '+t.pts+' pts'}).join('\n');
  txt+='\n\n👤 Singles Table\n'+(s.singles.length?s.singles.map(function(p,i){
    return (i+1)+'. '+p.name+' — P'+p.sp+' '+p.sw+'W/'+p.sl+'L, '+(p.sp?Math.round(p.sw/p.sp*100):0)+'% wins, PF '+p.spf+' PA '+p.spa+', diff '+diffTxt(p.spf,p.spa)+', '+(p.sw*2)+' pts'}).join('\n'):'No singles matches yet.');
@@ -905,7 +1333,7 @@ function shareSummary(){var s=stats();
  else if(navigator.share){navigator.share({text:txt})}
  else if(navigator.clipboard){navigator.clipboard.writeText(txt);alert('Summary copied — paste it in WhatsApp')}
  else alert(txt)}
-function render(){renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();
+function render(){renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
  var rw=document.getElementById('rankWins'),rp=document.getElementById('rankPoints'),mm=document.getElementById('minMatchesSel');
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
@@ -1021,15 +1449,31 @@ function handleSyncEvent(ev){
    var rT=remote._updatedAt||0,lT=state._updatedAt||0;
    var rV=remote._v||0,lV=state._v||0;
    if(remote._device===deviceId)return;
-   if(rT>lT||(rT===lT&&rV>lV)){
+   // Merge tombstones first so cleared data cannot be resurrected by an old phone.
+   var localTomb=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
+   var remoteTomb=remote.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
+   var mergedIds={};(localTomb.matchIds||[]).concat(remoteTomb.matchIds||[])
+     .forEach(function(id){mergedIds[id]=1});
+   var merged={matchIds:Object.keys(mergedIds),
+     clearedBefore:Math.max(localTomb.clearedBefore||0,remoteTomb.clearedBefore||0),
+     resetAt:Math.max(localTomb.resetAt||0,remoteTomb.resetAt||0)};
+   var remoteHadDeleted=(remote.matches||[]).some(function(m){
+     return mergedIds[m.id]||new Date(m.date).getTime()<merged.clearedBefore});
+   remote.matches=(remote.matches||[]).filter(function(m){
+     return !mergedIds[m.id]&&new Date(m.date).getTime()>=merged.clearedBefore});
+   if(remote.lastFinished&&(mergedIds[remote.lastFinished.id]||
+      new Date(remote.lastFinished.date).getTime()<merged.clearedBefore))remote.lastFinished=null;
+   remote.tombstones=merged;
+   if(rT>lT||(rT===lT&&rV>lV)||remoteHadDeleted){
     var keepPhotos=state.photos||{};
     sync.applying=true;
-    state=remote;state.photos=keepPhotos;state.customChallenges=state.customChallenges||[];state.rankMode=state.rankMode||'wins';state.minMatches=state.minMatches||0;
+    state=remote;state.photos=keepPhotos;state.customChallenges=state.customChallenges||[];state.rankMode=state.rankMode||'wins';state.minMatches=state.minMatches||0;state.setupKind=state.setupKind||'teams';state.admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};state.tombstones=merged;
     // drop photos no longer in room state
     if(remote.photoKeys){Object.keys(state.photos).forEach(function(k){
       if(remote.photoKeys.indexOf(k)<0)delete state.photos[k]})}
     try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
     sync.applying=false;render();setSyncStatus('🟢 Synced · room '+sync.room);
+    if(remoteHadDeleted)scheduleSync();
    }
   }else if(dTag.indexOf('badminton-photo:')===0){
    var p=JSON.parse(plain);
