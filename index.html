@@ -336,6 +336,21 @@ nav button .nic svg{width:21px;height:21px}
 .panel .scorerrow .spts{font-size:40px}
 @media(max-width:430px){.pageh1{font-size:28px}.seg button{font-size:18px}
  .seg.tabletoggle button,.tabletoggle button{font-size:14px}}
+
+/* ===== v3.6 admin parity only (UI freeze) ===== */
+.adminhead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.adminhead h3{margin:0;font-size:24px}
+.adminshield{width:26px;height:26px;flex:none;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adminintro{font-size:15px;line-height:1.5;color:var(--dim);margin:0 0 12px}
+.adminintro b{color:var(--text)}
+.adminrow{display:flex;align-items:center;gap:14px;background:var(--bg-deep);border-radius:14px;padding:14px 16px;margin:0 0 10px;min-height:72px}
+.adminnum{width:46px;height:46px;border-radius:50%;background:var(--surface2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;flex:none}
+.adminrow .aname{font-size:19px;font-weight:700;line-height:1.2}
+.adminrow .asub{font-size:14px;color:var(--dim);line-height:1.35;margin-top:2px}
+.admininner{background:var(--bg-deep);border-radius:14px;padding:16px;margin-top:12px}
+.admininner h3{font-size:22px;margin:0 0 4px}
+.admininner select,.admininner input{background:var(--surface)}
+.admininner .openbtn{width:100%;margin-top:16px;min-height:54px;font-size:21px}
 </style></head><body>
 <header onclick="showTab('teams')"><div class="syncinner"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div></div></header>
 <main>
@@ -509,25 +524,30 @@ nav button .nic svg{width:21px;height:21px}
 <section id="tab-teams" class="hidden">
  <div class="card" id="teamVisibilityCard"></div>
  <div class="card" id="syncCard"></div>
- <div class="card" id="adminUnlockCard"><h3 style="margin:2px 0">🛡️ Admins</h3>
-  <p class="small" id="adminModeStatus"></p>
-  <div id="adminUnlockBox">
-   <label>Admin profile</label><select id="adminProfileSel"></select>
-   <label>Admin PIN / second-admin access code</label><input id="adminUnlockPin" type="password" maxlength="12" placeholder="PIN or access code">
-   <button class="secondary" style="width:100%;margin-top:10px" onclick="unlockAdmin()">Unlock admin mode</button>
-   <p class="small" id="secondClaimStatus"></p>
-   <p class="small">Admin fields stay hidden until an admin profile is selected. <b>First admin:</b> select profile + PIN. <b>Second admin:</b> first unlock needs the access code set by the first admin and claims that phone; after that, the claimed phone unlocks by profile alone. Another phone selecting the second admin is blocked unless it enters the access code to transfer the claim, or the first admin resets it. Changing admins/PIN and full reset still need the first admin PIN.</p>
+ <div class="card" id="adminUnlockCard">
+  <div class="adminhead"><svg class="adminshield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Admins</h3></div>
+  <p class="adminintro">Up to <b>two admin players</b>. Admin fields — history add/edit/delete, clear data, reset and these settings — stay hidden until an admin profile opens admin mode below. The first admin keeps the PIN; the second admin can open admin mode just by selecting their profile, without knowing the PIN. Changing admins/PINs and full reset still need a PIN.</p>
+  <div id="adminRow1"></div>
+  <div id="adminRow2"></div>
+  <p class="small hidden" id="adminModeStatus"></p>
+  <div class="admininner" id="adminUnlockBox">
+   <h3>Open admin mode</h3>
+   <label>Select admin profile</label><select id="adminProfileSel" onchange="applyAdminVisibility()"></select>
+   <label id="adminPinLabel">Admin PIN</label><input id="adminUnlockPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="4–8 digits">
+   <div id="adminRepeatWrap" class="hidden"><label>Repeat PIN</label><input id="adminUnlockPin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4–8 digits"></div>
+   <button class="openbtn" id="adminOpenBtn" onclick="unlockAdmin()">Open admin mode</button>
+   <p class="small" id="secondClaimStatus" style="margin:10px 0 0"></p>
   </div>
-  <button class="danger hidden" id="adminLockBtn" style="width:100%" onclick="lockAdmin()">Lock admin mode</button></div>
+  <button class="danger hidden" id="adminLockBtn" style="width:100%;margin-top:12px" onclick="lockAdmin()">Lock admin mode</button></div>
  <div class="card adminOnly hidden" id="adminSettingsCard"><h3 style="margin:2px 0">Admin settings</h3>
   <p class="small" id="pinStatus"></p>
-  <p class="small">First admin PIN is stored hashed on this device only. For the second admin, set a separate <b>access code</b> below and give only that code to them — they never need your PIN. Their first unlock with the code claims their phone; other phones selecting their profile are blocked. Only code/claim hashes sync in the encrypted room, never the code itself.</p>
+  <p class="small">The first admin keeps the PIN. For the second admin, set a separate <b>access code</b> below and give only that code to them — they never need your PIN. Their first unlock with the code claims their phone; after that, selecting their profile opens admin mode on that phone. Other phones selecting their profile are blocked. Only hashes sync in the encrypted room, never the PIN or code itself.</p>
   <label>First admin profile</label><select id="admin1Key"></select><label>First admin name</label><input id="admin1Name" placeholder="e.g. Rudresh">
-  <label>Shared / first admin PIN (4–8 digits)</label>
+  <label>First admin PIN (4–8 digits)</label>
   <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter 4–8 digit PIN">
   <div class="row" style="margin-top:10px">
-   <button class="secondary" onclick="setAdminPin()">Set / change shared PIN</button>
-   <button class="danger" onclick="removeAdminPin()">Remove shared PIN</button></div>
+   <button class="secondary" onclick="setAdminPin()">Set / change PIN</button>
+   <button class="danger" onclick="removeAdminPin()">Remove PIN</button></div>
   <label>Second admin profile</label><select id="admin2Key"></select><label>Second admin name</label><input id="admin2Name" placeholder="Second admin player">
   <label>Second-admin access code (8–12 letters + digits, required to claim)</label>
   <input id="pin2Input" type="password" maxlength="12" autocomplete="off" placeholder="8–12 letters + digits">
@@ -538,7 +558,7 @@ nav button .nic svg{width:21px;height:21px}
   <button class="danger" style="width:100%" onclick="resetSecondClaim()">Reset second-admin device claim (first PIN)</button>
   <p class="small">The second admin cannot remove the first admin, change admins/PIN, or full-reset. If they change phones, entering their access code on the new phone transfers the claim and blocks the old phone.</p></div>
  <div class="card adminOnly hidden" id="clearCard"><h3 style="margin:2px 0">🗑 Clear data</h3>
-  <p class="small">Set an admin PIN above first. Clearing syncs to the room so friends' phones clear too.</p>
+  <p class="small">Clearing syncs to the room so friends' phones clear too.</p>
   <div class="row"><button class="danger" onclick="clearToday()">Delete today's matches</button>
   <button class="danger" onclick="clearAllHistory()">Clear all history</button></div>
   <button class="danger" style="width:100%;margin-top:10px" onclick="fullReset()">Full reset room data</button>
@@ -636,7 +656,30 @@ function normalizeState(s){
  if(!Array.isArray(s.tombstones.matchIds)&&Array.isArray(s.tombstones.matches))
   s.tombstones.matchIds=s.tombstones.matches;
  s.tombstones.matchIds=Array.isArray(s.tombstones.matchIds)?s.tombstones.matchIds:[];
- s.admins=s.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};
+ var _extras=(s.sync&&s.sync.extras)||{};
+ var _adm=(s.admins&&typeof s.admins==='object'&&!Array.isArray(s.admins))?s.admins:(_extras.admins||{});
+ if((!_adm.primaryName&&!_adm.primaryKey)&&s.league&&Array.isArray(s.league.admins)){
+  var _a1=s.league.admins.filter(function(x){return x&&x.slot===1})[0]||{};
+  var _a2=s.league.admins.filter(function(x){return x&&x.slot===2})[0]||{};
+  _adm=Object.assign({},_adm,{primaryName:_a1.name||'',secondName:_a2.name||''});}
+ s.admins={primaryName:_adm.primaryName||'',secondName:_adm.secondName||'',
+  primaryKey:_adm.primaryKey||'',secondKey:_adm.secondKey||'',
+  pinSet:!!(_adm.pinSet||(s.league&&s.league.pinSet)||_adm.primaryName||_adm.primaryKey),
+  secondCodeHash:_adm.secondCodeHash||'',
+  secondClaimHash:_adm.secondClaimHash||'',secondClaimedAt:_adm.secondClaimedAt||0};
+ if(!s.admins.secondCodeHash)delete s.admins.secondCodeHash;
+ if(!s.admins.secondClaimHash)delete s.admins.secondClaimHash;
+ // Remap admin keys to this device's player keys by name if needed
+ [['primaryKey','primaryName'],['secondKey','secondName']].forEach(function(pr){
+  var k=s.admins[pr[0]],nm=s.admins[pr[1]];if(!nm)return;
+  var found='';
+  s.teams.forEach(function(t){(t.players||[]).forEach(function(pn,i){
+   var pk=(t.playerKeys&&t.playerKeys[i])||('r:'+t.id+':'+i);
+   if(pk===k)found=pk;else if(!found&&pn===nm)found=pk})});
+  if(!found)(s.solo||[]).forEach(function(p){if('s:'+p.id===k||p.name===nm)found='s:'+p.id});
+  if(found)s.admins[pr[0]]=found});
+ if(!Array.isArray(s.adminLog)&&Array.isArray(_extras.adminLog))s.adminLog=_extras.adminLog;
+ if(!s.customChallenges.length&&Array.isArray(_extras.customChallenges))s.customChallenges=_extras.customChallenges;
  s.session=s.session||null;s.adminLog=Array.isArray(s.adminLog)?s.adminLog:[];
  // Recover teams from match snapshots if team list was lost/corrupt; never discard other data.
  if(s.teams.length<2&&s.matches.length){
@@ -1268,7 +1311,7 @@ function renderTeamVisibility(){
  var room=(window.sync&&sync.room)||localStorage.getItem('badmintonRoom')||'';
  var placeholder=isPlaceholderState(state);
  var names=state.teams.map(function(t){return esc(t.name)+' ('+esc((t.players||[]).join(' & '))+')'+(t.active===false?' · archived':'')}).join('<br>');
- el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+' · if this does not say v3.5, close and reopen the link</p>'+
+ el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+' · if this does not say v3.6, close and reopen the link</p>'+
   '<p class="small" style="margin:6px 0"><b>'+state.teams.length+' teams · '+allPlayers().length+' players</b> · '+active.length+' active'+(archived.length?' · '+archived.length+' archived (shown below, tap Reactivate to use again)':'')+'</p>'+
   '<p class="small" style="margin:6px 0">'+names+'</p>'+
   (placeholder&&!room?'<p class="small"><b>These are starter teams, only on this phone/browser.</b> Your real teams are not deleted — this web address has separate storage from Muse and from any old link. Join the <b>same room code</b> used in Muse/Android in Online sync below and your teams, players, photos and history will restore here. Do not create a new room if you already have one.</p>':
@@ -1739,25 +1782,47 @@ function updateClaimStatus(){
   els.forEach(function(el){el.textContent=mine?
    '✅ '+name+' claimed on this phone. Profile unlock works here.':
    '🔒 '+name+' claimed on another phone. This phone is blocked unless the access code transfers the claim.'})})}
+function adminRowHTML(num,name,sub){
+ return '<div class="adminrow"><div class="adminnum">'+num+'</div><div><div class="aname">'+esc(name)+'</div><div class="asub">'+esc(sub)+'</div></div></div>'}
 function applyAdminVisibility(){
  validateSecondSession();
- // First-time setup: no PIN yet -> show settings so an admin can be created.
- var show=adminMode||!anyPinSet();
+ // Admin settings/clear/log/manual fields stay hidden until admin mode
+ // is opened — even on a device with no local PIN hash (the room may
+ // already have a first admin set up in Muse).
  document.querySelectorAll('.adminOnly').forEach(function(el){
-  el.classList.toggle('hidden',!show)});
+  el.classList.toggle('hidden',!adminMode)});
  var lock=document.getElementById('adminLockBtn');
  if(lock)lock.classList.toggle('hidden',!adminMode);
  var box=document.getElementById('adminUnlockBox');
- if(box)box.classList.toggle('hidden',adminMode||!anyPinSet());
+ if(box)box.classList.toggle('hidden',adminMode);
+ var a=state.admins||{},profs=adminProfiles();
+ var r1=document.getElementById('adminRow1'),r2=document.getElementById('adminRow2');
+ if(r1)r1.innerHTML=a.primaryName||a.primaryKey
+  ?adminRowHTML(1,a.primaryName||(playerByKey(a.primaryKey)||{}).name||'First admin','First admin · own PIN')
+  :adminRowHTML(1,'No first admin yet','Select your profile below and set a PIN');
+ if(r2)r2.innerHTML=a.secondName||a.secondKey
+  ?adminRowHTML(2,a.secondName||(playerByKey(a.secondKey)||{}).name||'Second admin','Second admin · no PIN needed for them')
+  :adminRowHTML(2,'No second admin yet','Add a trusted player below — no PIN needed for them');
  var st=document.getElementById('adminModeStatus');
- if(st)st.textContent=adminMode?'🔓 Admin mode unlocked ('+(adminLevel==='second'?'second admin':'first admin')+') for this session. Edit/delete/clear fields are visible.'
-  :anyPinSet()?'🔒 Admin mode locked. Non-admins cannot see edit/delete/clear fields.'
-  :'No admin PIN set yet — set up up to 2 admin profiles below.';
+ if(st){st.classList.toggle('hidden',!adminMode);
+  st.textContent=adminMode?'🔓 Admin mode is open ('+(adminLevel==='second'?'second admin':'first admin')+'). Admin settings, clear data and the change log are below.':''}
  var sel=document.getElementById('adminProfileSel');
- if(sel){var profs=adminProfiles(),cur=sel.value;
-  var opts=profs.length?profs:allPlayers().map(function(p){return{key:p.key,name:p.name}});
-  sel.innerHTML=opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>'}).join('');
-  if(opts.some(function(o){return o.key===cur}))sel.value=cur}
+ if(sel){var cur=sel.value;
+  var opts=profs.length?profs.map(function(o){
+    var second=a.secondKey&&o.key===a.secondKey&&o.key!==a.primaryKey;
+    return{key:o.key,label:o.name+(second?' — second admin (no PIN needed)':' — first admin (PIN needed)')}})
+   :allPlayers().map(function(p){return{key:p.key,label:p.name+' — set as first admin'}});
+  sel.innerHTML=opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>'}).join('');
+  if(opts.some(function(o){return o.key===cur}))sel.value=cur;
+  var isSecond=a.secondKey&&sel.value===a.secondKey&&sel.value!==a.primaryKey;
+  var setup=!profs.length;
+  var rw=document.getElementById('adminRepeatWrap');if(rw)rw.classList.toggle('hidden',!setup);
+  var ob=document.getElementById('adminOpenBtn');if(ob)ob.textContent=setup?'Set first admin':'Open admin mode';
+  var selLab=sel.previousElementSibling;if(selLab)selLab.textContent=setup?'First admin player':'Select admin profile';
+  var lab=document.getElementById('adminPinLabel'),inp=document.getElementById('adminUnlockPin');
+  if(lab)lab.textContent=setup?'Choose a PIN':isSecond?'Access code (first time on this phone)':'Admin PIN';
+  if(inp){inp.placeholder=isSecond?'Access code':'4–8 digits';
+   inp.inputMode=isSecond?'text':'numeric'}}
  [['admin1Key','primaryKey'],['admin2Key','secondKey']].forEach(function(x){
   var el=document.getElementById(x[0]);if(!el)return;
   var players=allPlayers(),cur2=el.value||(state.admins||{})[x[1]];
@@ -1772,7 +1837,7 @@ function unlockAdmin(){
  var selected=sel?sel.value:'';
  if(a.secondKey&&selected===a.secondKey&&selected!==a.primaryKey){
   var name2=a.secondName||'Second admin';
-  if(!a.secondCodeHash){alert('First admin must set a second-admin access code in Admins & PIN before '+name2+' can claim a phone.');return}
+  if(!a.secondCodeHash){alert('First admin must set a second-admin access code in Admin settings before '+name2+' can claim a phone.');return}
   secondClaimHash().then(function(h){
    if(a.secondClaimHash&&a.secondClaimHash===h){
     adminMode=true;adminLevel='second';
@@ -1795,8 +1860,28 @@ function unlockAdmin(){
     alert('This phone is now claimed for '+name2+'. Future unlocks here need only the profile.')})});
   return}
  var v=document.getElementById('adminUnlockPin').value.trim();
- if(!v){alert('First admin: enter your PIN');return}
+ if(!/^\d{4,8}$/.test(v)){alert('Admin PIN must be 4–8 digits');return}
  hashPin(v).then(function(h){
+  var known=pinHashStored();
+  if(!profs.length&&!known){
+   var v2=(document.getElementById('adminUnlockPin2')||{}).value||'';
+   if(v2.trim()!==v){alert('PINs do not match');return}
+   // First-time setup: selected profile becomes first admin.
+   var pl=playerByKey(selected);
+   state.admins=state.admins||{};state.admins.primaryKey=selected;
+   state.admins.primaryName=pl?pl.name:'First admin';
+   state.admins.pinSet=true;
+   localStorage.setItem('smashLogAdminPin',h);
+   adminMode=true;adminLevel='primary';
+   sessionStorage.setItem('smashLogAdminMode','1');
+   sessionStorage.setItem('smashLogAdminLevel','primary');
+   document.getElementById('adminUnlockPin').value='';
+   logAdmin('First admin set up',state.admins.primaryName+' set as first admin (PIN value not logged)');
+   save();render();alert('Admin mode is open. You are the first admin.');return}
+  if(!known&&a.pinSet){
+   // Room admin was set up in Muse; its PIN hash never syncs. The PIN
+   // entered here becomes this device's hashed copy for future unlocks.
+   localStorage.setItem('smashLogAdminPin',h)}
   if(h===pinHashStored()||h===pin2HashStored()){
    adminMode=true;adminLevel='primary';
    sessionStorage.setItem('smashLogAdminMode','1');
@@ -1808,10 +1893,10 @@ function lockAdmin(){adminLogOpen=false;adminMode=false;adminLevel='';sessionSto
  selectMode=false;selectedMatches={};render()}
 function pinHashStored(){return localStorage.getItem('smashLogAdminPin')||''}
 function pin2HashStored(){return localStorage.getItem('smashLogAdminPin2')||''}
-function anyPinSet(){return !!(pinHashStored()||pin2HashStored())}
+function anyPinSet(){var a=state.admins||{};return !!(pinHashStored()||pin2HashStored()||a.pinSet)}
 function renderPinStatus(){var el=document.getElementById('pinStatus');if(!el)return;
  var a=state.admins||{};
- el.textContent=(pinHashStored()?'🔐 Shared/first admin PIN set'+(a.primaryName?' ('+a.primaryName+')':'')+'. ':'No shared admin PIN set yet. ')+
+ el.textContent=((pinHashStored()||a.pinSet)?'🔐 First admin PIN set'+(a.primaryName?' ('+a.primaryName+')':'')+'. ':'No first admin PIN set yet. ')+
   (a.secondCodeHash?'Second-admin access code set'+(a.secondName?' ('+a.secondName+')':'')+'.':
    'No second-admin access code set yet.');
  var n1=document.getElementById('admin1Name'),n2=document.getElementById('admin2Name');
@@ -1824,18 +1909,20 @@ function setAdminPin(){
  if(!/^\d{4,8}$/.test(v)){alert('PIN must be 4–8 digits');return}
  var apply=function(){hashPin(v).then(function(h){
    localStorage.setItem('smashLogAdminPin',h);
-   state.admins=state.admins||{};
+   state.admins=state.admins||{};state.admins.pinSet=true;
    state.admins.primaryKey=document.getElementById('admin1Key').value;
    var ap=playerByKey(state.admins.primaryKey);
    state.admins.primaryName=document.getElementById('admin1Name').value.trim()||(ap?ap.name:'');
    adminMode=true;adminLevel='primary';sessionStorage.setItem('smashLogAdminMode','1');sessionStorage.setItem('smashLogAdminLevel','primary');
    document.getElementById('pinInput').value='';logAdmin('Admin PIN changed','First admin PIN set/changed (value not logged)');save();renderPinStatus();renderAdminLog();
-   alert('Shared admin PIN set. Share it only with the second admin.')})};
+   alert('First admin PIN set. Keep it to yourself — the second admin uses their own access code.')})};
  if(pinHashStored())requirePin(apply,'primary');else apply()}
 function removeAdminPin(){
- if(!pinHashStored()){alert('No shared PIN set');return}
- requirePin(function(){localStorage.removeItem('smashLogAdminPin');logAdmin('Admin PIN removed','First admin PIN removed (value not logged)');save();renderPinStatus();renderAdminLog();
-  alert('Shared admin PIN removed')},'primary')}
+ if(!anyPinSet()){alert('No admin PIN set');return}
+ requirePin(function(){localStorage.removeItem('smashLogAdminPin');
+  if(state.admins){state.admins.pinSet=false}
+  logAdmin('Admin PIN removed','First admin PIN removed (value not logged)');save();renderPinStatus();renderAdminLog();
+  alert('Admin PIN removed')},'primary')}
 function setSecondAdmin(){
  var name=document.getElementById('admin2Name').value.trim();
  var v=document.getElementById('pin2Input').value.trim();
@@ -1887,11 +1974,13 @@ function requirePin(cb,only){
 function requireAdmin(cb,mustBeSet,level){
  if(level==='primary'){
   if(adminMode&&adminLevel==='primary'){cb();return}
-  if(!pinHashStored()){cb();return}
+  if(!anyPinSet()){cb();return}
+  if(!pinHashStored()){
+   alert('Open admin mode in Teams first — this needs the first admin PIN.');showTab('teams');return}
   requirePin(cb,'primary');return}
  if(adminMode){cb();return}
  if(!anyPinSet()){
-  if(mustBeSet){alert('Set an admin PIN in Teams first — only admins can edit/delete history or clear data.');showTab('teams');return}
+  if(mustBeSet){alert('Open admin mode in Teams first — only admins can edit/delete history or clear data.');showTab('teams');return}
   cb();return}
  requirePin(cb)}
 function clearToday(){requireAdmin(function(){
@@ -2101,7 +2190,7 @@ function render(){[renderDailySummaries,renderDashboard,renderAdminLog,renderSet
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
 </script>
-<script>var APP_VERSION='3.5';window.APP_VERSION=APP_VERSION;</script>
+<script>var APP_VERSION='3.6';window.APP_VERSION=APP_VERSION;</script>
 <script src="nostr.bundle.js?v=35"></script>
 <script>
 /* ===== Online sync (Nostr relays, room code = shared secret) ===== */
@@ -2257,7 +2346,7 @@ function publishEvent(dTag,plaintext){
  var msg=JSON.stringify(['EVENT',ev]);
  sync.sockets.forEach(function(ws){if(ws.readyState===1)ws.send(msg)});
 }
-function stateForSync(){var copy=JSON.parse(JSON.stringify(state));
+function stateForSync(){var copy=JSON.parse(JSON.stringify(state));if(copy.admins)delete copy.admins.pinHash;
  copy.photoKeys=Object.keys(copy.photos||{});copy.photos={};return copy}
 function publishState(force){
  if(!sync.room||!sync.sk||sync.applying)return;
@@ -2377,7 +2466,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
   var _d=document.getElementById('syncDiag');if(_d)_d.innerHTML=syncDiagHTML();return}
  el.dataset.cardKey=_key;
  if(sync.room){
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+'</p>'+
    '<p class="small" id="syncStatus">'+esc(sync.status)+'</p>'+
    '<p>Room code:<br><b style="font-size:20px;letter-spacing:1px">'+esc(sync.room)+'</b></p>'+
    '<p class="small">Share this code with friends. Anyone with the code can join, see and update scores — keep it within your group.</p>'+
@@ -2387,7 +2476,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
    '<div class="row" style="margin-top:8px"><button class="secondary" onclick="copyRoomCode()">📋 Copy code</button>'+
    '<button class="danger" onclick="leaveRoom()">Leave room</button></div>';
  }else{
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.5')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+'</p>'+
    '<p class="small" id="syncStatus">⚪ Sync off — scores are only on this phone.</p>'+
    '<button style="width:100%" onclick="createRoom()">＋ Create sync room</button>'+
    '<label>Or join with a friend\'s room code</label>'+
@@ -2422,7 +2511,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   try{if(_hadController&&!sessionStorage.getItem('smashLogSwReloaded')){
    sessionStorage.setItem('smashLogSwReloaded','1');location.reload()}}catch(e){}
  });
- navigator.serviceWorker.register('sw.js?v=35').then(function(reg){
+ navigator.serviceWorker.register('sw.js?v=36').then(function(reg){
   if(reg&&reg.update)reg.update().catch(function(){});
  }).catch(function(){});
 }
