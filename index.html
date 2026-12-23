@@ -244,14 +244,15 @@ nav button.on{color:var(--accent)}
   <p class="small" id="adminModeStatus"></p>
   <div id="adminUnlockBox">
    <label>Admin profile</label><select id="adminProfileSel"></select>
-   <label>Admin PIN</label><input id="adminUnlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+   <label>Admin PIN / second-admin access code</label><input id="adminUnlockPin" type="password" maxlength="12" placeholder="PIN or access code">
    <button class="secondary" style="width:100%;margin-top:10px" onclick="unlockAdmin()">Unlock admin mode</button>
-   <p class="small">Admin fields stay hidden until an admin profile is selected. <b>First admin:</b> select profile + PIN. <b>Second admin:</b> selecting that profile unlocks admin fields without the PIN — ⚠️ anyone who selects the second admin profile can access them, so choose a trusted person. Changing admins/PIN and full reset still need the first admin PIN.</p>
+   <p class="small" id="secondClaimStatus"></p>
+   <p class="small">Admin fields stay hidden until an admin profile is selected. <b>First admin:</b> select profile + PIN. <b>Second admin:</b> first unlock needs the access code set by the first admin and claims that phone; after that, the claimed phone unlocks by profile alone. Another phone selecting the second admin is blocked unless it enters the access code to transfer the claim, or the first admin resets it. Changing admins/PIN and full reset still need the first admin PIN.</p>
   </div>
   <button class="danger hidden" id="adminLockBtn" style="width:100%" onclick="lockAdmin()">Lock admin mode</button></div>
  <div class="card adminOnly hidden" id="adminSettingsCard"><h3 style="margin:2px 0">🔐 Admins &amp; PIN</h3>
   <p class="small" id="pinStatus"></p>
-  <p class="small">Simplest: <b>one shared admin PIN</b> — share it only with the second admin; anyone who knows the PIN can access admin actions. Or give the second admin their own PIN below. Either PIN approves history edit/delete, manual results and clear-data. PINs are stored hashed on this device only and never sync in plain text, so set the same PIN(s) on each admin phone.</p>
+  <p class="small">First admin PIN is stored hashed on this device only. For the second admin, set a separate <b>access code</b> below and give only that code to them — they never need your PIN. Their first unlock with the code claims their phone; other phones selecting their profile are blocked. Only code/claim hashes sync in the encrypted room, never the code itself.</p>
   <label>First admin profile</label><select id="admin1Key"></select><label>First admin name</label><input id="admin1Name" placeholder="e.g. Rudresh">
   <label>Shared / first admin PIN (4–8 digits)</label>
   <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
@@ -259,12 +260,14 @@ nav button.on{color:var(--accent)}
    <button class="secondary" onclick="setAdminPin()">Set / change shared PIN</button>
    <button class="danger" onclick="removeAdminPin()">Remove shared PIN</button></div>
   <label>Second admin profile</label><select id="admin2Key"></select><label>Second admin name</label><input id="admin2Name" placeholder="Second admin player">
-  <label>Second admin PIN (optional, 4–8 digits)</label>
-  <input id="pin2Input" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <label>Second-admin access code (8–12 letters + digits, required to claim)</label>
+  <input id="pin2Input" type="password" maxlength="12" placeholder="e.g. Tejas2026">
   <div class="row" style="margin-top:10px">
    <button class="secondary" onclick="setSecondAdmin()">Add / update second admin</button>
    <button class="danger" onclick="removeSecondAdmin()">Remove second admin</button></div>
-  <p class="small">The second admin cannot remove the first admin or the shared PIN.</p></div>
+  <p class="small" id="secondClaimStatus2"></p>
+  <button class="danger" style="width:100%" onclick="resetSecondClaim()">Reset second-admin device claim (first PIN)</button>
+  <p class="small">The second admin cannot remove the first admin, change admins/PIN, or full-reset. If they change phones, entering their access code on the new phone transfers the claim and blocks the old phone.</p></div>
  <div class="card adminOnly hidden" id="clearCard"><h3 style="margin:2px 0">🧹 Clear data (admin)</h3>
   <p class="small">Set an admin PIN above first. Clearing syncs to the room so friends' phones clear too.</p>
   <div class="row"><button class="danger" onclick="clearToday()">Delete today's matches</button>
@@ -1176,7 +1179,44 @@ function adminProfiles(){
  if(a.secondKey&&a.secondKey!==a.primaryKey)out.push({key:a.secondKey,
   name:a.secondName||(playerByKey(a.secondKey)||{}).name||'Admin 2'});
  return out}
+function deviceSecret(){var v=localStorage.getItem('smashLogDeviceSecret');
+ if(!v){try{var b=new Uint8Array(16);crypto.getRandomValues(b);
+  v=Array.from(b).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  catch(e){v='dev'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}
+  localStorage.setItem('smashLogDeviceSecret',v)}return v}
+function secondClaimHash(){var a=state.admins||{};
+ if(typeof sha256Hex!=='function')return new Promise(function(r){setTimeout(function(){secondClaimHash().then(r)},50)});
+ return sha256Hex('smashlog-second-claim:'+(a.secondKey||'')+':'+deviceSecret())}
+function secondCodeHash(code){var a=state.admins||{};
+ if(typeof sha256Hex!=='function')return new Promise(function(r){setTimeout(function(){secondCodeHash(code).then(r)},50)});
+ return sha256Hex('smashlog-second-code:'+(a.secondKey||'')+':'+code)}
+var _claimCheck='';
+function validateSecondSession(){
+ if(!adminMode||adminLevel!=='second')return;
+ var a=state.admins||{};
+ if(!a.secondKey||!a.secondClaimHash){lockAdmin();return}
+ secondClaimHash().then(function(h){
+  var stamp=a.secondClaimHash+':'+h;
+  if(_claimCheck===stamp)return;_claimCheck=stamp;
+  if(h!==a.secondClaimHash){lockAdmin();
+   alert('Second-admin claim moved to another phone. Admin mode locked on this phone.')}})}
+function updateClaimStatus(){
+ var a=state.admins||{},els=[document.getElementById('secondClaimStatus'),
+  document.getElementById('secondClaimStatus2')].filter(Boolean);
+ if(!els.length)return;
+ if(!a.secondKey){els.forEach(function(el){el.textContent=''});return}
+ var name=a.secondName||'Second admin';
+ if(!a.secondCodeHash){els.forEach(function(el){el.textContent=
+  '⚠️ '+name+' has no access code yet — first admin must set one before '+name+' can claim a phone.'});return}
+ if(!a.secondClaimHash){els.forEach(function(el){el.textContent=
+  '📱 '+name+': not claimed yet. First unlock with the access code claims that phone.'});return}
+ secondClaimHash().then(function(h){
+  var mine=h===a.secondClaimHash;
+  els.forEach(function(el){el.textContent=mine?
+   '✅ '+name+' claimed on this phone. Profile unlock works here.':
+   '🔒 '+name+' claimed on another phone. This phone is blocked unless the access code transfers the claim.'})})}
 function applyAdminVisibility(){
+ validateSecondSession();
  // First-time setup: no PIN yet -> show settings so an admin can be created.
  var show=adminMode||!anyPinSet();
  document.querySelectorAll('.adminOnly').forEach(function(el){
@@ -1206,12 +1246,30 @@ function unlockAdmin(){
  if(profs.length&&sel&&!profs.some(function(p){return p.key===sel.value})){
   alert('Select an admin profile');return}
  var selected=sel?sel.value:'';
- // Second admin: profile selection alone unlocks (trusted person warning in UI).
  if(a.secondKey&&selected===a.secondKey&&selected!==a.primaryKey){
-  adminMode=true;adminLevel='second';
-  sessionStorage.setItem('smashLogAdminMode','1');
-  sessionStorage.setItem('smashLogAdminLevel','second');
-  render();alert('Admin mode unlocked as second admin for this session');return}
+  var name2=a.secondName||'Second admin';
+  if(!a.secondCodeHash){alert('First admin must set a second-admin access code in Admins & PIN before '+name2+' can claim a phone.');return}
+  secondClaimHash().then(function(h){
+   if(a.secondClaimHash&&a.secondClaimHash===h){
+    adminMode=true;adminLevel='second';
+    sessionStorage.setItem('smashLogAdminMode','1');
+    sessionStorage.setItem('smashLogAdminLevel','second');
+    render();alert('Admin mode unlocked as '+name2+' (claimed phone)');return}
+   var code=document.getElementById('adminUnlockPin').value.trim();
+   if(!code){alert(a.secondClaimHash?
+     name2+' is claimed on another phone. Enter the second-admin access code to transfer the claim to this phone, or ask the first admin to reset it.':
+     'Enter the second-admin access code to claim this phone for '+name2+'.');return}
+   secondCodeHash(code).then(function(ch){
+    if(ch!==a.secondCodeHash){alert('Wrong second-admin access code — blocked.');return}
+    if(a.secondClaimHash&&!confirm('Transfer '+name2+' admin claim to this phone? The previously claimed phone will be blocked.'))return;
+    a.secondClaimHash=h;a.secondClaimedAt=Date.now();state.admins=a;
+    adminMode=true;adminLevel='second';
+    sessionStorage.setItem('smashLogAdminMode','1');
+    sessionStorage.setItem('smashLogAdminLevel','second');
+    document.getElementById('adminUnlockPin').value='';
+    save();render();
+    alert('This phone is now claimed for '+name2+'. Future unlocks here need only the profile.')})});
+  return}
  var v=document.getElementById('adminUnlockPin').value.trim();
  if(!v){alert('First admin: enter your PIN');return}
  hashPin(v).then(function(h){
@@ -1230,12 +1288,12 @@ function anyPinSet(){return !!(pinHashStored()||pin2HashStored())}
 function renderPinStatus(){var el=document.getElementById('pinStatus');if(!el)return;
  var a=state.admins||{};
  el.textContent=(pinHashStored()?'🔐 Shared/first admin PIN set'+(a.primaryName?' ('+a.primaryName+')':'')+'. ':'No shared admin PIN set yet. ')+
-  (pin2HashStored()?'Second admin PIN set'+(a.secondName?' ('+a.secondName+')':'')+'. Either PIN can access admin actions.':
-   'No second-admin PIN set — share the shared PIN only with the second admin, or add their own PIN below.');
+  (a.secondCodeHash?'Second-admin access code set'+(a.secondName?' ('+a.secondName+')':'')+'.':
+   'No second-admin access code set yet.');
  var n1=document.getElementById('admin1Name'),n2=document.getElementById('admin2Name');
  if(n1&&document.activeElement!==n1)n1.value=a.primaryName||'';
  if(n2&&document.activeElement!==n2)n2.value=a.secondName||'';
- applyAdminVisibility()}
+ updateClaimStatus();applyAdminVisibility()}
 function hashPin(v){return sha256Hex('smashlog-pin:'+v)}
 function setAdminPin(){
  var v=document.getElementById('pinInput').value.trim();
@@ -1257,22 +1315,41 @@ function removeAdminPin(){
 function setSecondAdmin(){
  var name=document.getElementById('admin2Name').value.trim();
  var v=document.getElementById('pin2Input').value.trim();
- if(v&&!/^\d{4,8}$/.test(v)){alert('Second PIN must be 4–8 digits');return}
+ var newKey=document.getElementById('admin2Key').value;
+ var old=state.admins||{};
+ if(newKey&&!v&&!(old.secondCodeHash&&old.secondKey===newKey)){
+  alert('Set a second-admin access code (8–12 letters + digits) so only that player can claim their phone.');return}
+ if(v&&!(/^[A-Za-z0-9]{8,12}$/.test(v)&&/[A-Za-z]/.test(v)&&/\d/.test(v))){
+  alert('Access code must be 8–12 letters and digits, e.g. Tejas2026');return}
  var apply=function(){
    state.admins=state.admins||{};
-   state.admins.secondKey=document.getElementById('admin2Key').value;
+   var changed=state.admins.secondKey!==newKey;
+   state.admins.secondKey=newKey;
    var sp=playerByKey(state.admins.secondKey);
    state.admins.secondName=name||(sp?sp.name:'');
+   if(changed){delete state.admins.secondClaimHash;delete state.admins.secondClaimedAt;
+    delete state.admins.secondCodeHash;localStorage.removeItem('smashLogAdminPin2')}
    var done=function(){document.getElementById('pin2Input').value='';save();renderPinStatus();
-     alert('Second admin updated')};
-   if(v)hashPin(v).then(function(h){localStorage.setItem('smashLogAdminPin2',h);done()});
+     alert('Second admin updated. Give them only their access code — not your PIN.')};
+   if(v)secondCodeHash(v).then(function(h){state.admins.secondCodeHash=h;
+     localStorage.removeItem('smashLogAdminPin2');done()});
    else done()};
  if(anyPinSet())requireAdmin(apply,true,'primary');else apply()}
 function removeSecondAdmin(){
- if(!pin2HashStored()&&!(state.admins&&state.admins.secondName)){alert('No second admin set');return}
+ if(!(state.admins&&(state.admins.secondName||state.admins.secondKey))){alert('No second admin set');return}
  requireAdmin(function(){localStorage.removeItem('smashLogAdminPin2');
-  if(state.admins){state.admins.secondName='';state.admins.secondKey=''}save();renderPinStatus();
-  alert('Second admin removed')},true,'primary')}
+  if(state.admins){state.admins.secondName='';state.admins.secondKey='';
+   delete state.admins.secondClaimHash;delete state.admins.secondClaimedAt;
+   delete state.admins.secondCodeHash}
+  if(adminLevel==='second')lockAdmin();
+  save();renderPinStatus();alert('Second admin removed')},true,'primary')}
+function resetSecondClaim(){
+ var a=state.admins||{};
+ if(!a.secondClaimHash){alert('Second admin has not claimed a phone yet');return}
+ requireAdmin(function(){
+  if(!confirm('Reset the second-admin device claim? Their next unlock needs the access code again.'))return;
+  delete state.admins.secondClaimHash;delete state.admins.secondClaimedAt;
+  save();render();alert('Second-admin claim reset')},true,'primary')}
 function requirePin(cb,only){
  var hashes=[];
  if(only!=='second'&&pinHashStored())hashes.push(pinHashStored());
