@@ -179,97 +179,238 @@ nav button.on{background:var(--surface2);color:var(--accent)}
  .seg button{font-size:21px}
  nav button{font-size:11px}
 }
+
+/* ===== v3.0 live scoreboard like Muse: Team A | Team B side by side, one screen ===== */
+body.live-on main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body.live-on header{min-height:48px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+body.live-on #tab-match .pageh1,body.live-on #todayCard{display:none}
+#live .banner{font-size:19px;margin:2px 0 6px}
+.scorewrap{grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;align-items:stretch}
+.panel{min-height:0;padding:12px 8px 10px;border-radius:20px;justify-content:flex-start}
+.panel .vsavatars{gap:5px;min-height:40px}
+.panel .vsavatars .avatar,.panel .vsavatars .initials{width:40px!important;height:40px!important;font-size:15px!important}
+.panel .vsavatars .avatar:only-child,.panel .vsavatars .initials:only-child{width:56px!important;height:56px!important;font-size:20px!important}
+.panel .tname{font-size:25px;line-height:1.02;margin-top:6px;overflow-wrap:break-word}
+.panel .players{font-size:12px;line-height:1.25;margin-top:2px;overflow-wrap:break-word}
+.panel .score{font-size:clamp(78px,24vw,112px);line-height:.95;margin:0}
+.panel .serve{min-height:24px;display:flex;align-items:center;justify-content:center}
+.panel .badge{padding:3px 9px;font-size:10px;margin-top:2px}
+.panel .scorerrow{min-height:56px;padding:7px 8px;margin-top:7px;border-radius:14px;gap:7px}
+.panel .scorerrow .avatar,.panel .scorerrow .initials{width:34px!important;height:34px!important;font-size:13px!important}
+.panel .scorerrow .sname{font-size:15px;line-height:1.12;min-width:0;overflow-wrap:break-word}
+.panel .scorerrow .sname .small{display:none}
+.panel .scorerrow .spts{font-size:36px;min-width:34px}
+.panel>.small{font-size:10px;line-height:1.3}
+.livehint{font-size:12px;line-height:1.35;margin:8px 2px}
+.livecontrols{flex-wrap:nowrap;gap:8px}
+.livecontrols>*{flex:1 1 0;min-width:0}
+.livecontrols button{min-height:48px;padding:10px 6px;font-size:19px;border-radius:14px;white-space:nowrap}
+@media(max-height:720px){
+ .panel{padding-top:9px;padding-bottom:8px}
+ .panel .vsavatars{min-height:34px}
+ .panel .vsavatars .avatar,.panel .vsavatars .initials{width:34px!important;height:34px!important}
+ .panel .vsavatars .avatar:only-child,.panel .vsavatars .initials:only-child{width:46px!important;height:46px!important}
+ .panel .tname{font-size:22px;margin-top:4px}
+ .panel .score{font-size:clamp(68px,21vw,92px)}
+ .panel .scorerrow{min-height:50px;margin-top:6px}
+ .panel .scorerrow .spts{font-size:32px}
+ .livehint{margin:6px 2px}
+}
+@media(min-width:700px){
+ .scorewrap{gap:14px}
+ .panel{padding:18px 14px}
+ .panel .score{font-size:128px}
+ .panel .scorerrow{min-height:64px}
+ .panel .scorerrow .sname{font-size:17px}
+ .panel .scorerrow .sname .small{display:block}
+}
+
+/* ===== v3.0 Muse parity: shell, cards, nav, live ===== */
+body{background:var(--bg)}
+header{position:static;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;border:0;background:var(--bg-deep)}
+header .syncinner{max-width:768px;margin:0 auto;width:100%;display:flex;gap:8px;align-items:center}
+#syncPill{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--dim)}
+main{max-width:768px;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.pageh1{font-size:36px;margin:0}
+.card,.dashcard{border:0;border-radius:16px;padding:12px 16px;margin:0 0 12px;box-shadow:none;background:var(--surface)}
+.card h3,.dashcard h3{font-size:24px;margin:0 0 8px}
+.eyebrow{margin:24px 0 8px;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.sectitle{font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+button{min-height:32px}
+select,input{min-height:42px;padding:10px 12px;border:0;border-radius:12px;background:var(--bg-deep)}
+label{margin:12px 0 4px}
+nav{padding:0 0 env(safe-area-inset-bottom);background:var(--bg-deep)}
+nav .navinner{max-width:576px;margin:0 auto;width:100%;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{min-height:0;padding:10px 1px 8px;font-size:12px;border-radius:0;gap:2px}
+nav button.on{background:transparent;color:var(--accent)}
+.tabletoggle{border:0;border-radius:16px;padding:4px;gap:4px;background:var(--surface);margin-bottom:12px}
+.tabletoggle button{min-height:40px;padding:10px 8px;font-size:16px;border-radius:12px}
+.seg{gap:8px}
+.seg button{min-height:48px;border:0;background:var(--surface);font-size:24px;text-align:left}
+.seg button.on{background:var(--accent)}
+.pickcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);color:var(--text);border-radius:16px;padding:12px 16px;text-transform:none;letter-spacing:0;font-family:Barlow,sans-serif}
+.pickcard .pname{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;text-transform:uppercase;line-height:1.05}
+.pickgrid{display:grid;gap:8px}
+@media(min-width:640px){.pickgrid{grid-template-columns:1fr 1fr}.dashgrid{grid-template-columns:1fr 1fr;gap:16px}.dashcard{margin:0}}
+.dashgrid{grid-template-columns:1fr;gap:0}
+.tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--surface);border-radius:16px;padding:12px 4px;text-align:center}
+.tile b{font-family:"Barlow Condensed",sans-serif;font-size:30px;display:block;line-height:1}
+.tile span{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--dim)}
+.badgegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.badgecard{background:var(--surface);border-radius:16px;padding:10px 12px;min-width:0}
+.pillbtn{border-radius:999px;padding:10px 20px;font-size:20px}
+.dailysum{margin-top:16px}
+.leaguetabs{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr .75fr;gap:4px;background:var(--surface);border-radius:16px;padding:4px;margin-top:16px}
+.leaguetabs button{background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:11px;border-radius:12px;min-width:0}
+.leaguetabs button.on{background:var(--accent);color:var(--on-accent)}
+.leaguetabs button .lic{font-size:17px;line-height:1}
+@media(min-width:640px){.leaguetabs button{flex-direction:row;justify-content:center;font-size:16px}}
+.histcard{background:var(--surface);border-radius:16px;padding:12px 16px;margin:0 0 8px}
+.histside{display:flex;gap:8px;align-items:center;padding:3px 0}
+.histside .hname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.histside .hscore{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 8px;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+/* live exact */
+body.live-on main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max-width:768px}
+.livestatus{text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--dim)}
+.livestatus.hot{color:var(--accent)}
+.livetap{text-align:center;font-size:14px;font-weight:700;margin-top:4px}
+.scorewrap{gap:12px;margin-top:8px}
+.panel{border-radius:24px;padding:8px 8px 8px;overflow:hidden}
+.panel .tname{font-size:24px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.panel .players{display:none}
+.panel .score{font-size:clamp(46px,15vw,96px)}
+.panel.singles .players{display:block}
+.panel.singles .score{font-size:clamp(96px,34vw,190px)}
+.panel .serve{min-height:24px;margin-top:4px}
+.indhead{width:100%;text-align:left;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:6px 2px 6px}
+.panel .scorerrow{min-height:56px;background:var(--bg-deep);border:0;outline:2px solid rgba(255,255,255,.25);padding:6px 6px;margin-top:8px}
+.panel .scorerrow.last{outline:3px solid var(--accent)}
+.panel .scorerrow .avatar,.panel .scorerrow .initials{width:30px!important;height:30px!important}
+.panel .scorerrow .sname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .scorerrow .spts{font-size:44px;min-width:40px}
+.unkrow{display:flex;align-items:center;gap:6px;width:100%;border:1px dashed var(--dim);border-radius:16px;padding:4px 8px;margin-top:8px;color:var(--dim)}
+.unkrow .q{width:28px;height:28px;border:2px solid var(--dim);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-weight:700}
+.unkrow .uname{flex:1;text-align:left;font-size:14px;font-weight:700}
+.unkrow .upts{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;line-height:1}
+.livecontrols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.livecontrols button{background:var(--surface);color:var(--text);border-radius:16px;padding:10px 2px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+.livecontrols button .lic{font-size:20px;line-height:1}
+.livecontrols button.dangerbtn{color:var(--danger)}
+.livehint{display:none}
+@media(max-width:639px){.hideSm{display:none}}
 </style></head><body>
-<header onclick="showTab('teams')"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div><button class="secondary" onclick="event.stopPropagation();shareSummary()">Share</button></header>
+<header onclick="showTab('teams')"><div class="syncinner"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div></div></header>
 <main>
-<section id="tab-dashboard"><h1 class="pageh1">Dashboard</h1>
+<section id="tab-dashboard">
  <div id="dashboard"></div>
 </section>
-<section id="tab-match" class="hidden"><h1 class="pageh1">Next match</h1>
- <div id="setup" class="card">
-  <h3 style="margin:2px 0">Match setup</h3>
-  <label>Format</label>
-  <div class="seg"><button id="mSingles" onclick="setMode('singles')">👤 Singles</button>
-  <button id="mDoubles" class="on" onclick="setMode('doubles')">👥 Doubles</button></div>
-  <div id="setupKindWrap"><label>Doubles setup</label>
-  <div class="seg"><button id="kindTeams" onclick="setSetupKind('teams')">Teams</button>
-  <button id="kindFlex" onclick="setSetupKind('flex')">Pick 4 players</button></div></div>
-  <div id="setupTeams"><label id="labA">Team 1</label><select id="selA"></select>
-  <label id="labB">Team 2</label><select id="selB"></select></div>
+<section id="tab-match" class="hidden"><h1 class="pageh1" id="matchH1">Next match</h1>
+ <p class="small" id="matchSub" style="margin:4px 0 0">One set, no best of 3. Choose doubles or singles, pick two teams, and the points.</p>
+ <div id="setup">
+  <div id="dailyMatch"></div>
+  <div class="eyebrow">Format</div>
+  <div class="seg" style="grid-template-columns:1fr 1fr;display:grid">
+   <button id="mDoubles" class="on" onclick="setMode('doubles')">👥 Doubles<div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">Team vs team</div></button>
+   <button id="mSingles" onclick="setMode('singles')">👤 Singles<div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">Player vs player</div></button></div>
+  <div id="setupKindWrap" style="margin-top:20px">
+   <div class="seg tabletoggle" style="display:grid;grid-template-columns:1fr 1fr;margin:0">
+    <button id="kindTeams" onclick="setSetupKind('teams')">This week's teams</button>
+    <button id="kindFlex" onclick="setSetupKind('flex')">Pick 4 players</button></div></div>
+  <div class="eyebrow" id="pickHead">Teams</div>
+  <p class="small hidden" id="flexNote" style="margin:0 0 12px">Pick available players in order — first 2 make Pair A, next 2 Pair B, the rest are the waiting queue. Winner plays twice, then rests; with 5 players the waiting player comes in next. Pair records count exact pairs; individual records always count.</p>
+  <div id="pickGrid" class="pickgrid"></div>
+  <div id="setupTeams" class="hidden"><select id="selA"></select><select id="selB"></select></div>
   <div id="setupFlex" class="hidden">
-   <label>Pair A — player 1</label><select id="flexA1"></select>
-   <label>Pair A — player 2</label><select id="flexA2"></select>
-   <label>Pair B — player 1</label><select id="flexB1"></select>
-   <label>Pair B — player 2</label><select id="flexB2"></select>
+   <select id="flexA1"></select><select id="flexA2"></select><select id="flexB1"></select><select id="flexB2"></select>
    <p class="small" id="waitingInfo"></p>
   </div>
-  <label>Points</label>
-  <div class="seg"><button id="t21" class="on" onclick="setTarget(21)">21 points</button>
-  <button id="t15" onclick="setTarget(15)">15 points</button></div>
-  <label>First serve</label>
-  <div class="seg"><button id="fsA" class="on" onclick="setFirstServe('A')">Side A</button>
-  <button id="fsB" onclick="setFirstServe('B')">Side B</button></div>
-  <p class="small">Deuce rule: at 14–14 / 20–20, first to score <b>2 points in a row</b> wins. No cap.</p>
-  <button style="width:100%" onclick="startMatch()">▶ Start match</button>
+  <div class="eyebrow">Points</div>
+  <div class="seg" style="grid-template-columns:1fr 1fr;display:grid">
+   <button id="t21" class="on" onclick="setTarget(21)"><span style="font-size:30px">21</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 20–20: 2 in a row wins</div></button>
+   <button id="t15" onclick="setTarget(15)"><span style="font-size:30px">15</span><div style="font-size:12px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600">points · 14–14: 2 in a row wins</div></button></div>
+  <p class="small">Rally scoring. At deuce, first to score <b>2 points in a row</b> wins — no cap. In doubles, individual points show big under the team score: tap who scored, or tap the panel for a quick point.</p>
+  <div class="eyebrow">First serve</div>
+  <div class="seg" style="grid-template-columns:1fr 1fr;display:grid">
+   <button id="fsA" class="on" onclick="setFirstServe('A')" style="font-size:16px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Side A</button>
+   <button id="fsB" onclick="setFirstServe('B')" style="font-size:16px;font-family:Barlow,sans-serif;text-transform:none;letter-spacing:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Side B</button></div>
+  <button id="startBtn" style="width:100%;margin-top:24px;padding:16px;font-size:24px" onclick="startMatch()">▶ Start match</button>
  </div>
  <div id="live" class="hidden">
-  <div id="deuceBanner" class="banner hidden">Deuce — 2 in a row wins</div>
+  <div id="liveStatus" class="livestatus"></div><div id="liveTap" class="livetap hidden">Tap who scored · panel = quick point</div>
   <div class="scorewrap">
    <div class="panel" id="panelA" onclick="point('A')"></div>
    <div class="panel" id="panelB" onclick="point('B')"></div>
   </div>
-  <p class="center small">Doubles: tap the player who scored for individual credit, or tap the team panel for a quick unknown point. Singles: tap a side.</p>
-  <div class="row">
-   <button class="secondary" onclick="undo()">↩ Undo</button>
-   <button class="secondary" onclick="resetLive()">Reset</button>
-   <button class="danger" onclick="abandon()">Abandon</button>
+  <p class="center small livehint">Doubles: tap the player who scored for individual credit, or tap the team panel for a quick unknown point. Singles: tap a side.</p>
+  <div class="livecontrols">
+   <button onclick="undo()"><span class="lic">↩</span>Undo</button>
+   <button onclick="toggleServe()"><span class="lic">⇄</span>Serve</button>
+   <button onclick="resetLive()"><span class="lic">↺</span>Reset</button>
+   <button class="dangerbtn" onclick="abandon()"><span class="lic">✕</span>Abandon</button>
   </div>
  </div>
  <div id="finished" class="card hidden"></div>
- <div class="card"><h3 style="margin:2px 0">Today</h3><div id="todaySummary" class="small"></div></div>
 </section>
 <section id="tab-table" class="hidden"><h1 class="pageh1">Table</h1>
- <div class="seg tabletoggle" role="tablist" aria-label="Table type">
-  <button id="tt-overall" class="on" onclick="setTableView('overall')">⭐ Overall</button>
+ <div class="seg tabletoggle" style="display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px">
+  <button id="per-today" onclick="setTablePeriod('today')">Today</button>
+  <button id="per-week" onclick="setTablePeriod('week')">Week</button>
+  <button id="per-month" onclick="setTablePeriod('month')">Month</button>
+  <button id="per-all" class="on" onclick="setTablePeriod('all')">All time</button></div>
+ <div class="tiles4" id="tableTiles"></div>
+ <p class="small" id="tablePeriodNote" style="margin:6px 0 0"></p>
+ <div id="dailyTable"></div>
+ <div class="seg tabletoggle" style="display:grid;grid-template-columns:1fr 1.2fr 1fr;margin-top:20px">
+  <button id="tt-overall" class="on" onclick="setTableView('overall')">🏆 Overall</button>
   <button id="tt-doubles" onclick="setTableView('doubles')">👥 Doubles pairs</button>
-  <button id="tt-singles" onclick="setTableView('singles')">👤 Singles</button>
- </div>
- <div class="card"><h3 style="margin:2px 0">Ranking rules</h3>
-  <label>Ranking mode</label>
-  <div class="seg"><button id="rankWins" onclick="setRankMode('wins')">Wins first</button>
-  <button id="rankPoints" onclick="setRankMode('points')">Points-based</button></div>
-  <label>Minimum matches to top the board</label>
-  <select id="minMatchesSel" onchange="setMinMatches(this.value)">
-   <option value="0">No minimum</option><option value="3">3 matches</option>
-   <option value="5">5 matches</option><option value="10">10 matches</option></select>
-  <p class="small">Points-based ranks by ranking points (win = 2), then wins, then point difference. With a minimum, players/teams below it rank below qualified ones — so a 1–0 player can't top the board.</p></div>
- <div id="table-doubles" class="card hidden"><h3 style="margin:2px 0">🏆 Doubles Pairs Table</h3>
-  <div class="seg tabletoggle"><button id="dp-week" onclick="setDoublesPeriod('week')">This week</button>
-  <button id="dp-all" class="on" onclick="setDoublesPeriod('all')">All-time pairs</button></div>
-  <div id="teamTable" class="tablewrap" style="margin-top:10px"></div>
-  <p class="small">Exact-pair ranking: a new partner pair is a new entry, so weekly partner rotation stays fair. PF = points for, PA = points against. Ranking points: win = 2.</p></div>
- <div id="table-singles" class="card hidden"><h3 style="margin:2px 0">👤 Singles Table</h3>
-  <div id="singlesTable" class="tablewrap"></div>
-  <p class="small">Individual singles ranking only. Ranking points: win = 2. Sorted by wins, then point difference. Players appear after their first singles match.</p></div>
- <div id="table-overall" class="card"><h3 style="margin:2px 0">⭐ Overall Player Scores</h3>
-  <div id="playerTable" class="tablewrap"></div>
-  <p class="small">Primary ranking across partners and weeks. Combined singles + doubles per player. PF = points for, PA = points against.</p></div>
+  <button id="tt-singles" onclick="setTableView('singles')">👤 Singles</button></div>
+ <div class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+  <div><label style="margin-top:0">Rank by</label>
+   <div class="seg tabletoggle" style="display:grid;grid-template-columns:1fr 1fr;margin:0;background:var(--bg-deep)">
+    <button id="rankWins" onclick="setRankMode('wins')">Wins</button>
+    <button id="rankPoints" onclick="setRankMode('points')">Points</button></div></div>
+  <div style="flex:1;min-width:160px"><label style="margin-top:0">Minimum matches to qualify</label>
+   <select id="minMatchesSel" onchange="setMinMatches(this.value)">
+    <option value="0">No minimum</option><option value="1">1 match</option><option value="2">2 matches</option>
+    <option value="3">3 matches</option><option value="4">4 matches</option><option value="5">5 matches</option>
+    <option value="6">6 matches</option><option value="8">8 matches</option><option value="10">10 matches</option></select></div>
+ </div></div>
+ <div id="table-doubles" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px">
+   <span class="eyebrow" style="margin:0">Pair ranking · Doubles</span>
+   <div class="seg tabletoggle" style="display:grid;grid-template-columns:1fr 1fr;margin:0">
+    <button id="dp-week" onclick="setDoublesPeriod('week')">This week</button>
+    <button id="dp-all" class="on" onclick="setDoublesPeriod('all')">All-time pairs</button></div></div>
+  <div id="teamTable" style="margin-top:8px"></div>
+  <p class="small">Exact-pair ranking: a new partner pair is a new entry, so weekly partner rotation stays fair. PF = points for, PA = points against. Ranking points: win = 2.</p>
+  <div id="indivDoubles"></div></div>
+ <div id="table-singles" class="hidden">
+  <div class="eyebrow">Singles ranking · <span class="perLabel">All time</span></div>
+  <div id="singlesTable"></div>
+  <p class="small">Singles only — doubles results don't affect this ranking. PF = points for, PA = points against.</p></div>
+ <div id="table-overall">
+  <div class="eyebrow">Overall individual ranking · <span class="perLabel">All time</span></div>
+  <div id="playerTable"></div>
+  <p class="small">Primary ranking across partners and weeks. Combined singles + doubles per player. PF = points for, PA = points against, Ind. pts = individual credited points.</p></div>
 </section>
 
 <section id="tab-stats" class="hidden"><h1 class="pageh1">League</h1>
- <div class="seg tabletoggle" role="tablist" aria-label="Stats type">
-  <button id="st-profiles" class="on" onclick="setStatsView('profiles')">👤 Players</button>
-  <button id="st-boards" onclick="setStatsView('boards')">📅 Boards</button>
-  <button id="st-badges" onclick="setStatsView('badges')">🏅 Badges</button>
-  <button id="st-reports" onclick="setStatsView('reports')">📊 Reports</button>
-  <button id="st-challenges" onclick="setStatsView('challenges')">🎯 Challenges</button>
+ <div class="leaguetabs" role="tablist" aria-label="League type">
+  <button id="st-profiles" class="on" onclick="setStatsView('profiles')"><span class="lic">👥</span>Players</button>
+  <button id="st-badges" onclick="setStatsView('badges')"><span class="lic">🏅</span>Badges</button>
+  <button id="st-challenges" onclick="setStatsView('challenges')"><span class="lic">🎯</span>Challenges</button>
+  <button id="st-reports" onclick="setStatsView('reports')"><span class="lic">📊</span>Reports</button>
+  <button id="st-h2h" onclick="setStatsView('h2h')"><span class="lic">⚔️</span>H2H</button>
  </div>
  <div id="stats-profiles">
   <div class="card"><h3 style="margin:2px 0">Player profiles</h3>
    <p class="small">Tap a player for streaks, win %, points won/lost, recent form and badges.</p>
    <div id="profileList"></div></div>
   <div class="card" id="profileDetail"></div>
-  <div class="card"><h3 style="margin:2px 0">⚔️ Head-to-head</h3>
+ </div>
+ <div id="stats-h2h" class="hidden" style="margin-top:16px">  <div class="card"><h3 style="margin:2px 0">⚔️ Head-to-head</h3>
    <label>Player 1</label><select id="h2hA" onchange="renderH2H()"></select>
    <label>Player 2</label><select id="h2hB" onchange="renderH2H()"></select>
    <div id="h2hResult" style="margin-top:10px"></div>
@@ -315,9 +456,9 @@ nav button.on{background:var(--surface2);color:var(--accent)}
    <button style="width:100%;margin-top:14px" onclick="addCustomChallenge()">＋ Add challenge</button></div>
  </div>
 </section>
-<section id="tab-history" class="hidden"><h1 class="pageh1">History</h1>
- <div class="card"><h3 style="margin:2px 0">Match history</h3>
-  <p class="small">Everyone in the room can view and share history. Editing, deleting or manually adding a result needs an admin PIN.</p>
+<section id="tab-history" class="hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1 class="pageh1">History</h1><span id="histAdminBtns"></span></div><div id="dailyHistory"></div>
+ <p class="small" id="histAdminStatus" style="margin:8px 0 0">🔒 Everyone in the room can view and copy history. Adding, editing or deleting results is admin-only — select an admin profile in Teams.</p>
+ <div>
   <div class="row adminOnly hidden"><button class="secondary smallbtn" id="selectModeBtn" onclick="toggleSelectMode()">Select matches (admin)</button>
   <button class="danger smallbtn hidden" id="deleteSelectedBtn" onclick="deleteSelected()">Delete selected</button></div>
   <div id="history"></div></div>
@@ -328,11 +469,10 @@ nav button.on{background:var(--surface2);color:var(--accent)}
   <div class="row"><div><label>Score A</label><input id="manScoreA" type="number" min="0" value="21"></div>
   <div><label>Score B</label><input id="manScoreB" type="number" min="0" value="18"></div></div>
   <button class="secondary" style="width:100%;margin-top:12px" onclick="addManualResult()">Add result (admin PIN)</button></div>
- <button class="secondary" style="width:100%" onclick="shareSummary()">📋 Share today's summary + table</button>
 </section>
-<section id="tab-teams" class="hidden"><h1 class="pageh1">Teams &amp; players</h1>
+<section id="tab-teams" class="hidden">
  <div class="card" id="syncCard"></div>
- <div class="card" id="adminUnlockCard"><h3 style="margin:2px 0">🔐 Admin</h3>
+ <div class="card" id="adminUnlockCard"><h3 style="margin:2px 0">🛡️ Admins</h3>
   <p class="small" id="adminModeStatus"></p>
   <div id="adminUnlockBox">
    <label>Admin profile</label><select id="adminProfileSel"></select>
@@ -342,7 +482,7 @@ nav button.on{background:var(--surface2);color:var(--accent)}
    <p class="small">Admin fields stay hidden until an admin profile is selected. <b>First admin:</b> select profile + PIN. <b>Second admin:</b> first unlock needs the access code set by the first admin and claims that phone; after that, the claimed phone unlocks by profile alone. Another phone selecting the second admin is blocked unless it enters the access code to transfer the claim, or the first admin resets it. Changing admins/PIN and full reset still need the first admin PIN.</p>
   </div>
   <button class="danger hidden" id="adminLockBtn" style="width:100%" onclick="lockAdmin()">Lock admin mode</button></div>
- <div class="card adminOnly hidden" id="adminSettingsCard"><h3 style="margin:2px 0">🔐 Admins &amp; PIN</h3>
+ <div class="card adminOnly hidden" id="adminSettingsCard"><h3 style="margin:2px 0">Admin settings</h3>
   <p class="small" id="pinStatus"></p>
   <p class="small">First admin PIN is stored hashed on this device only. For the second admin, set a separate <b>access code</b> below and give only that code to them — they never need your PIN. Their first unlock with the code claims their phone; other phones selecting their profile are blocked. Only code/claim hashes sync in the encrypted room, never the code itself.</p>
   <label>First admin profile</label><select id="admin1Key"></select><label>First admin name</label><input id="admin1Name" placeholder="e.g. Rudresh">
@@ -360,18 +500,18 @@ nav button.on{background:var(--surface2);color:var(--accent)}
   <p class="small" id="secondClaimStatus2"></p>
   <button class="danger" style="width:100%" onclick="resetSecondClaim()">Reset second-admin device claim (first PIN)</button>
   <p class="small">The second admin cannot remove the first admin, change admins/PIN, or full-reset. If they change phones, entering their access code on the new phone transfers the claim and blocks the old phone.</p></div>
- <div class="card adminOnly hidden" id="clearCard"><h3 style="margin:2px 0">🧹 Clear data (admin)</h3>
+ <div class="card adminOnly hidden" id="clearCard"><h3 style="margin:2px 0">🗑 Clear data</h3>
   <p class="small">Set an admin PIN above first. Clearing syncs to the room so friends' phones clear too.</p>
   <div class="row"><button class="danger" onclick="clearToday()">Delete today's matches</button>
   <button class="danger" onclick="clearAllHistory()">Clear all history</button></div>
   <button class="danger" style="width:100%;margin-top:10px" onclick="fullReset()">Full reset room data</button>
   <button class="secondary" style="width:100%;margin-top:10px" onclick="newSession()">Start new rotation session</button></div>
- <div class="card"><h3 style="margin:2px 0">Weekly teams (partner rotation)</h3>
-  <p class="small">Build this week's pair from existing players — photos and individual records carry over. Previous teams containing either player become inactive, not deleted.</p>
-  <label>Team name</label><input id="weekTeamName" placeholder="e.g. Smashers">
-  <label>Player 1</label><select id="weekP1"></select>
-  <label>Player 2</label><select id="weekP2"></select>
-  <button style="width:100%;margin-top:12px" onclick="createWeeklyTeam()">＋ Create weekly team</button></div>
+ <div class="card adminOnly hidden" id="adminLogCard"><h3 style="margin:2px 0">📜 Admin change log</h3>
+  <p class="small">Admin actions in this room — who did what, and when. PINs and access codes are never logged. Only admins can see this log.</p>
+  <button class="secondary smallbtn" id="adminLogToggle" onclick="toggleAdminLog()">Show changes</button>
+  <div id="adminLogList" class="hidden" style="margin-top:12px"></div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px"><h1 class="pageh1">Teams &amp; players</h1></div>
+ <p class="small" style="margin:4px 0 16px">Weekly teams rotate partners — pair records count exact pairs, individual records always count in Overall.</p>
  <div id="teamList"></div>
  <div class="card"><h3 style="margin:2px 0">Add a team (doubles)</h3>
   <label>Team name</label><input id="newTeamName" placeholder="e.g. Team D">
@@ -380,6 +520,12 @@ nav button.on{background:var(--surface2);color:var(--accent)}
   <button style="width:100%;margin-top:14px" onclick="addTeam()">＋ Add team</button>
   <p class="small">Add as many teams as you need — 2, 3, 4 or more. Minimum 2 teams.</p>
  </div>
+ <div class="card"><h3 style="margin:2px 0">This week's team</h3>
+  <p class="small">Build this week's pair from existing players — photos and individual records carry over. Previous teams containing either player become inactive, not deleted.</p>
+  <label>Team name</label><input id="weekTeamName" placeholder="e.g. Smashers">
+  <label>Player 1</label><select id="weekP1"></select>
+  <label>Player 2</label><select id="weekP2"></select>
+  <button style="width:100%;margin-top:12px" onclick="createWeeklyTeam()">＋ Create weekly team</button></div> <h2 class="condensed" style="font-size:30px;margin:32px 0 4px;text-transform:uppercase">Extra players</h2>
  <div class="card"><h3 style="margin:2px 0">Singles players</h3>
   <div id="soloList"></div>
   <label>Player name</label><input id="newSolo" placeholder="Standalone singles player">
@@ -388,14 +534,14 @@ nav button.on{background:var(--surface2);color:var(--accent)}
  </div>
 </section>
 </main>
-<nav>
+<nav><div class="navinner">
  <button id="nav-dashboard" class="on" onclick="showTab('dashboard')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span>Home</span></button>
  <button id="nav-match" onclick="showTab('match')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 17.5 21 11V3h-3L6.5 14.5"/><path d="m5 14-4 4"/><path d="m7 17-3 3"/></svg></span><span>Match</span><span id="liveDot" class="hidden"></span></button>
  <button id="nav-table" onclick="showTab('table')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span><span>Table</span></button>
  <button id="nav-stats" onclick="showTab('stats')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span>League</span></button>
  <button id="nav-history" onclick="showTab('history')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><span>History</span></button>
  <button id="nav-teams" onclick="showTab('teams')"><span class="nic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Teams</span></button>
-</nav>
+</div></nav>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
 <script>
 var COLORS=['#c8f542','#ff8a3d','#4cc3ff','#c792ff','#ff6bb5','#2ee6a8','#ffd23d','#ff6b6b'];
@@ -408,10 +554,10 @@ function defaultState(){return{teams:[
  {id:uid(),name:'Team A',color:COLORS[0],players:['Player 1','Player 2']},
  {id:uid(),name:'Team B',color:COLORS[1],players:['Player 3','Player 4']},
  {id:uid(),name:'Team C',color:COLORS[2],players:['Player 5','Player 6']}],
- solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',setupKind:'teams',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0,tombstones:{matchIds:[],clearedBefore:0,resetAt:0},session:null,admins:{primaryName:'',secondName:'',primaryKey:'',secondKey:''}}}
+ solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',setupKind:'teams',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0,tombstones:{matchIds:[],clearedBefore:0,resetAt:0},session:null,admins:{primaryName:'',secondName:'',primaryKey:'',secondKey:''},adminLog:[]}}
 var state=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));
- if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.customChallenges=s.customChallenges||[];s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.setupKind=s.setupKind||'teams';s.tombstones=s.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};s.admins=s.admins||{primaryName:'',secondName:''};s.session=s.session||null;s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
+ if(s&&s.teams&&s.teams.length>=2){s.solo=s.solo||[];s.photos=s.photos||{};s.customChallenges=s.customChallenges||[];s.rankMode=s.rankMode||'wins';s.minMatches=s.minMatches||0;s.setupKind=s.setupKind||'teams';s.tombstones=s.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};s.admins=s.admins||{primaryName:'',secondName:''};s.session=s.session||null;s.adminLog=s.adminLog||[];s.teams.forEach(function(t,i){t.color=COLORS[i%COLORS.length]});return s}}catch(e){}
  return defaultState()}
 function save(){if(!(window.sync&&sync.applying)){state._v=(state._v||0)+1;state._updatedAt=Date.now();state._device=deviceId}
  try{localStorage.setItem(KEY,JSON.stringify(state))}
@@ -482,7 +628,7 @@ function renderSetup(){
   el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
   el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key;
   el.onchange=renderWaiting});
- renderWaiting();
+ renderWaiting();renderPickCards();
  // manual result selects
  var manMode=document.getElementById('manMode');
  if(manMode){var mm=manMode.value;
@@ -496,6 +642,84 @@ function renderSetup(){
   var cur=el.value;
   el.innerHTML=players.map(function(pl){return '<option value="'+esc(pl.key)+'">'+esc(pl.name)+' ('+esc(pl.sub)+')</option>'}).join('');
   el.value=players.some(function(pl){return pl.key===cur})?cur:(players[idx]||players[0]||{}).key});
+}
+
+var flexPicks=null;
+function pickSide(value){
+ var a=document.getElementById('selA'),b=document.getElementById('selB');
+ var picks=[a.value,b.value].filter(Boolean);
+ var i=picks.indexOf(value);
+ if(i>=0)picks.splice(i,1);
+ else{picks.push(value);if(picks.length>2)picks.shift()}
+ a.value=picks[0]||'';b.value=picks[1]||picks[0]||'';
+ renderSetup()}
+function pickFlex(key){
+ if(!flexPicks)flexPicks=flexKeys().filter(Boolean);
+ var i=flexPicks.indexOf(key);
+ if(i>=0)flexPicks.splice(i,1);else flexPicks.push(key);
+ ['flexA1','flexA2','flexB1','flexB2'].forEach(function(id,idx){
+  var el=document.getElementById(id);if(el&&flexPicks[idx])el.value=flexPicks[idx]});
+ renderSetup()}
+function renderPickCards(){
+ var grid=document.getElementById('pickGrid');if(!grid)return;
+ var flex=state.mode==='doubles'&&state.setupKind==='flex';
+ document.getElementById('flexNote').classList.toggle('hidden',!flex);
+ var head=document.getElementById('pickHead');
+ var a=document.getElementById('selA'),b=document.getElementById('selB');
+ var s=stats();
+ if(flex){
+  if(!flexPicks)flexPicks=flexKeys().filter(Boolean);
+  head.textContent='Available players'+(flexPicks.length<4?' — pick '+(4-flexPicks.length)+' more':'');
+  grid.innerHTML=allPlayers().map(function(pl){
+   var idx=flexPicks.indexOf(pl.key);
+   var badge=idx===0||idx===1?'Pair A':idx===2||idx===3?'Pair B':idx>3?'Waiting '+(idx-3):'';
+   var sel=idx>=0;
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickFlex(\''+pl.key+'\')">'+
+    avatarHTML(pl.key,pl.name,pl.color,40)+
+    '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(pl.name)+'</span></span>'+
+    (badge?'<span class="chip" style="background:'+softColor(pl.color)+';color:'+pl.color+'">'+badge+'</span>':'')+'</button>'}).join('')+
+   (flexPicks.length>=4?'<div class="card" style="margin:0;font-weight:600">'+
+    esc((playerByKey(flexPicks[0])||{}).name)+' & '+esc((playerByKey(flexPicks[1])||{}).name)+' vs '+
+    esc((playerByKey(flexPicks[2])||{}).name)+' & '+esc((playerByKey(flexPicks[3])||{}).name)+
+    (flexPicks.length>4?' · Waiting: '+flexPicks.slice(4).map(function(k){return esc((playerByKey(k)||{}).name)}).join(', '):'')+'</div>':'');
+ }else if(state.mode==='doubles'){
+  var picks=[a.value,b.value];
+  head.textContent='Teams';
+  grid.innerHTML=activeTeams().map(function(t){
+   var sel=picks.indexOf(t.id)>=0;
+   var rec=s.teams.filter(function(x){return x.id===t.id})[0];
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(t.color)+';outline:2px solid '+t.color:'')+'" onclick="pickSide(\''+t.id+'\')">'+
+    '<span class="vsavatars">'+t.players.map(function(pn,i){return avatarHTML(teamPlayerKeys(t)[i],pn,t.color,38)}).join('')+'</span>'+
+    '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(t.name)+'</span>'+
+    '<span class="small">'+esc(t.players.join(' & '))+(rec&&rec.p?' · '+rec.w+'W–'+rec.l+'L':'')+'</span></span>'+
+    (sel?'<span style="width:28px;height:28px;border-radius:50%;background:'+t.color+';color:'+onColor(t.color)+';display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none">✓</span>':'')+'</button>'}).join('');
+ }else{
+  var picks2=[a.value,b.value];
+  head.textContent='Players';
+  grid.innerHTML=allPlayers().map(function(pl){
+   var sel=picks2.indexOf(pl.key)>=0;
+   var rec=s.singles.filter(function(x){return x.key===pl.key})[0];
+   return '<button class="pickcard" style="'+(sel?'background:'+softColor(pl.color)+';outline:2px solid '+pl.color:'')+'" onclick="pickSide(\''+pl.key+'\')">'+
+    avatarHTML(pl.key,pl.name,pl.color,44)+
+    '<span style="flex:1;min-width:0"><span class="pname" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(pl.name)+'</span>'+
+    '<span class="small">'+esc(pl.sub)+(rec?' · '+rec.sw+'W–'+rec.sl+'L':'')+'</span></span>'+
+    (sel?'<span style="width:28px;height:28px;border-radius:50%;background:'+pl.color+';color:'+onColor(pl.color)+';display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none">✓</span>':'')+'</button>'}).join('');
+ }
+ // first serve labels + start label
+ var nameA,nameB,ready=true;
+ if(flex){ready=flexPicks&&flexPicks.length>=4;
+  nameA=ready?(playerByKey(flexPicks[0]).name+' & '+playerByKey(flexPicks[1]).name):'Pair A';
+  nameB=ready?(playerByKey(flexPicks[2]).name+' & '+playerByKey(flexPicks[3]).name):'Pair B'}
+ else{var oA=sideSnapshot(state.mode,a.value),oB=sideSnapshot(state.mode,b.value);
+  nameA=oA?oA.name:'Side A';nameB=oB?oB.name:'Side B';ready=!!(oA&&oB&&a.value!==b.value)}
+ var fsA=document.getElementById('fsA'),fsB=document.getElementById('fsB');
+ if(fsA){fsA.textContent=nameA;fsB.textContent=nameB}
+ var sb=document.getElementById('startBtn');
+ if(sb){sb.disabled=!ready;sb.style.opacity=ready?'1':'.4';
+  sb.textContent=ready?'▶ Start '+state.mode+': '+nameA+' vs '+nameB
+   :(flex?'Pick 4 available players to start':'Pick two '+(state.mode==='singles'?'players':'teams')+' to start')}
+ var sub=document.getElementById('matchSub');
+ if(sub)sub.textContent='One set, no best of 3. Choose doubles or singles, pick two '+(state.mode==='singles'?'players':'teams')+', and the points.';
 }
 function flexKeys(){return['flexA1','flexA2','flexB1','flexB2'].map(function(id){
  var el=document.getElementById(id);return el?el.value:''})}
@@ -522,7 +746,7 @@ function sideSnapshot(mode,key){
 function startMatch(mode,aKey,bKey,target){
  mode=mode||state.mode;
  if(!aKey&&mode==='doubles'&&state.setupKind==='flex'){
-  var fk=flexKeys();
+  var fk=(typeof flexPicks!=='undefined'&&flexPicks&&flexPicks.length>=4)?flexPicks.slice(0,4):flexKeys();
   if(new Set(fk).size!==4){alert('Pick 4 different players');return}
   aKey='pair:'+fk[0]+'|'+fk[1];bKey='pair:'+fk[2]+'|'+fk[3]}
  aKey=aKey||document.getElementById('selA').value;
@@ -637,52 +861,59 @@ function winnerStays(){var m=state.lastFinished;if(!m||!m.rotation)return;
  startMatch(m.mode,m.rotation.nextAKey,m.rotation.nextBKey,m.target)}
 function rematch(){var m=state.lastFinished;if(m)startMatch(m.mode,m.A.key,m.B.key,m.target)}
 function panelHTML(S,score,side,l){
- var avatars=S.players.map(function(p){
-   return avatarHTML(p.key,p.name,S.color,S.players.length>1?54:84)}).join(' ');
- var streak=(l.deuce&&l.streakTeam===side&&l.streak===1)
-   ?'<div><span class="badge">1 in a row · next wins!</span></div>':'';
- var mp=(!l.deuce&&score===l.target-1)
-   ?'<div><span class="badge">Match point</span></div>':'';
+ var streak=(l.deuce&&l.streakTeam===side&&l.streak===1);
+ var badge=streak?'<span class="badge">1 in a row · next wins</span>'
+  :(l.serve===side?'<span class="badge" style="background:'+S.color+';color:'+onColor(S.color)+'">● Serving</span>':'');
  var scorerRows='';
  if(l.mode==='doubles'){
-  scorerRows=S.players.map(function(p){
+  scorerRows='<div class="indhead">Individual pts</div>'+S.players.map(function(p){
    var pts=(l.scorers||{})[p.key]||0;
-   return '<div class="scorerrow'+(l.lastScorer===p.key?' last':'')+'" '+
+   return '<div class="scorerrow'+(l.lastScorer===p.key?' last':'')+'" style="outline-color:'+(l.lastScorer===p.key?'var(--accent)':S.color)+'" '+
     'onclick="event.stopPropagation();point(\''+side+'\',\''+p.key+'\')">'+
-    avatarHTML(p.key,p.name,S.color,46)+
-    '<span class="sname">'+esc(p.name)+'<div class="small">tap = individual point</div></span>'+
+    avatarHTML(p.key,p.name,S.color,30)+
+    '<span class="sname">'+esc(p.name)+(l.lastScorer===p.key?'<div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--accent)">Last scorer</div>':'')+'</span>'+
     '<span class="spts" style="color:'+S.color+'">'+pts+'</span></div>'}).join('');
   var unk=side==='A'?(l.unknownA||0):(l.unknownB||0);
-  if(unk)scorerRows+='<div class="small" style="margin-top:6px">Unknown scorer: '+unk+'</div>'}
- return '<div class="vsavatars">'+avatars+'</div>'+
-  '<div class="tname" style="color:'+S.color+'">'+esc(S.name)+'</div>'+
+  scorerRows+='<div class="unkrow" style="visibility:'+(unk?'visible':'hidden')+'"><span class="q">?</span><span class="uname">Unknown</span><span class="upts">'+unk+'</span></div>'}
+ var av=l.mode==='singles'?'<div class="vsavatars" style="justify-content:center;margin-bottom:6px">'+avatarHTML(S.players[0].key,S.name,S.color,56)+'</div>':'';
+ return av+'<div class="tname" style="color:'+S.color+'">'+esc(S.name)+'</div>'+
   '<div class="players">'+esc(S.sub)+'</div>'+
+  '<div class="serve">'+badge+'</div>'+
   '<div class="score" style="color:'+S.color+'">'+score+'</div>'+
-  '<div class="serve">'+(l.serve===side?'<span class="badge" style="background:'+S.color+';color:'+onColor(S.color)+'">● Serving</span>':'')+'</div>'+mp+streak+
   scorerRows+
-  '<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-top:8px">'+
-  (l.mode==='doubles'?'Tap panel = quick unknown point':'Tap for point')+'</div>'}
-function renderLive(){var l=state.live;var ld=document.getElementById('liveDot');if(ld)ld.classList.toggle('hidden',!l);
+  (l.mode==='singles'?'<div class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600">Tap for point</div>':'')}
+function toggleServe(){var l=state.live;if(!l)return;l.serve=l.serve==='A'?'B':'A';save();render()}
+function renderLive(){var l=state.live;document.body.classList.toggle('live-on',!!l);var _mh=document.getElementById('matchH1'),_ms=document.getElementById('matchSub');if(_mh)_mh.classList.toggle('hidden',!!l||!!state.lastFinished);if(_ms)_ms.classList.toggle('hidden',!!l||!!state.lastFinished);var ld=document.getElementById('liveDot');if(ld)ld.classList.toggle('hidden',!l);
  document.getElementById('setup').classList.toggle('hidden',!!l||!!state.lastFinished);
  document.getElementById('live').classList.toggle('hidden',!l);
  var fin=document.getElementById('finished');
  if(!l&&state.lastFinished){var m=state.lastFinished,nxt=nextWaiting(m);
-  var wName=m.winnerKey===m.A.key?m.A.name:m.B.name;
-  fin.classList.remove('hidden');
-  fin.innerHTML='<div class="bigwin">🏆 '+esc(wName)+' wins!</div>'+
-   '<p class="center small">'+(m.mode==='singles'?'Singles':'Doubles')+' · '+m.target+' points</p>'+
-   '<p class="center" style="font-size:20px">'+esc(m.A.name)+' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+'</p>'+
-   '<p class="center small">'+esc(breakdownText(m))+'</p>'+
-   (nxt?'<p class="center small">'+esc(nxt.note||'')+'</p>'+
-    '<button style="width:100%;margin:6px 0" onclick="winnerStays()">▶ Next: '+esc(nxt.nextLabel)+'</button>':'')+
-   '<div class="row"><button class="secondary" onclick="rematch()">Rematch</button>'+
-   '<button class="secondary" onclick="state.lastFinished=null;save();render()">New match</button></div>';
+  var W=m.winnerKey===m.A.key?m.A:m.B,L=m.winnerKey===m.A.key?m.B:m.A;
+  fin.classList.remove('hidden');fin.className='hidden';
+  fin.style.cssText='text-align:center;padding-top:40px';
+  fin.innerHTML='<div class="vsavatars" style="justify-content:center">'+W.players.map(function(pl){
+    return avatarHTML(pl.key,pl.name,W.color,72)}).join('')+'</div>'+
+   '<p style="margin:12px 0 0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:'+W.color+'">🏆 '+(m.mode==='singles'?'Singles':'Doubles')+' winner</p>'+
+   '<h1 class="pageh1" style="font-size:48px;color:'+W.color+';margin-top:4px">'+esc(W.name)+(m.mode==='singles'?' wins':' win')+'</h1>'+
+   '<div class="condensed" style="font-size:72px;font-weight:700;line-height:1;margin-top:16px">'+Math.max(m.scoreA,m.scoreB)+'–'+Math.min(m.scoreA,m.scoreB)+'</div>'+
+   '<p class="small">against '+esc(L.name)+' · '+m.target+'-point '+m.mode+' set · result saved</p>'+
+   '<div class="card" style="max-width:448px;margin:12px auto;text-align:center;font-weight:600;font-size:14px">'+esc(breakdownText(m))+'</div>'+
+   (nxt?'<p class="small" style="max-width:448px;margin:20px auto 0;font-weight:600">'+esc(nxt.note||'')+'</p>':'')+
+   '<div style="max-width:448px;margin:16px auto 0;display:grid;gap:8px">'+
+   (nxt?'<button style="width:100%;padding:16px;font-size:24px" onclick="winnerStays()">▶ Next: '+esc(nxt.nextLabel)+'</button>':'')+
+   '<button class="'+(nxt?'secondary':'')+'" style="width:100%;padding:14px;font-size:20px" onclick="rematch()">Rematch vs '+esc(L.name)+'</button>'+
+   '<button class="secondary" style="width:100%;padding:14px;font-size:20px;color:var(--dim)" onclick="state.lastFinished=null;save();render()">Change '+(m.mode==='singles'?'players':'teams')+', format or points</button></div>';
  }else fin.classList.add('hidden');
  if(!l)return;
- document.getElementById('deuceBanner').classList.toggle('hidden',!l.deuce);
+ var st=document.getElementById('liveStatus'),hot=l.deuce||l.scoreA===l.target-1||l.scoreB===l.target-1;
+ st.className='livestatus'+(hot?' hot':'');
+ st.textContent=l.deuce?('Deuce — 2 in a row wins'+(l.streak===1&&l.streakTeam?' · '+(l.streakTeam==='A'?l.A:l.B).name+' one point away':''))
+  :(l.scoreA===l.target-1||l.scoreB===l.target-1)?('Match point — '+(l.scoreA===l.target-1?l.A:l.B).name)
+  :((l.mode==='singles'?'Singles':'Doubles')+' · '+l.target+' pts · 2 in a row at '+(l.target-1)+'–'+(l.target-1));
+ document.getElementById('liveTap').classList.toggle('hidden',l.mode!=='doubles');
  var pa=document.getElementById('panelA'),pb=document.getElementById('panelB');
  pa.style.background=softColor(l.A.color);pa.style.outline='2px solid '+l.A.color;pb.style.background=softColor(l.B.color);pb.style.outline='2px solid '+l.B.color;
- pa.innerHTML=panelHTML(l.A,l.scoreA,'A',l);
+ pa.className='panel'+(l.mode==='singles'?' singles':'');pb.className='panel'+(l.mode==='singles'?' singles':'');pa.innerHTML=panelHTML(l.A,l.scoreA,'A',l);
  pb.innerHTML=panelHTML(l.B,l.scoreB,'B',l)}
 function breakdownText(m){
  if(m.mode==='singles')return 'Individual points — '+m.A.players[0].name+': '+m.scoreA+' · '+m.B.players[0].name+': '+m.scoreB;
@@ -730,37 +961,70 @@ var tableView='overall',doublesPeriod='all';
 function setDoublesPeriod(v){doublesPeriod=v;renderTable()}
 function setTableView(v){tableView=v;renderTable()}
 function diffTxt(pf,pa){var d=pf-pa;return (d>0?'+':'')+d}
-function renderTable(){var s=stats();
+var tablePeriod='all';
+function setTablePeriod(v){tablePeriod=v;renderTable()}
+function periodMatches(){
+ var now=new Date();
+ if(tablePeriod==='today')return state.matches.filter(function(m){return dayKey(m.date)===now.toDateString()});
+ if(tablePeriod==='week'){var ws=weekStartOf(now);return matchesBetween(ws,new Date(ws.getTime()+7*864e5))}
+ if(tablePeriod==='month')return matchesBetween(new Date(now.getFullYear(),now.getMonth(),1),new Date(now.getFullYear(),now.getMonth()+1,1));
+ return state.matches}
+function playerTableHTML(rows,mode){
+ if(!rows.length)return '<div class="card center small">No results in this period yet.</div>';
+ var head='<tr><th style="width:36px">#</th><th style="text-align:left">Player</th><th>P</th><th>W</th><th>L</th><th>Win %</th>'+
+  (mode!=='singles'?'<th class="hideSm">Ind. pts</th>':'')+'<th style="text-align:right">Diff</th></tr>';
+ return '<div class="card" style="padding:4px 8px;overflow:hidden"><table>'+head+
+  rows.map(function(r,i){var col=pColor(r.key);
+   return '<tr><td class="condensed" style="font-size:20px;font-weight:700;color:'+col+'">'+(i+1)+'</td>'+
+   '<td style="text-align:left"><span class="vsavatars">'+avatarHTML(r.key,r.name,col,34)+
+   '<span style="min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(r.name)+'</b>'+
+   '<span class="small">'+esc(r.team||'')+'</span></span></span></td>'+
+   '<td>'+r.p+'</td><td><b>'+r.w+'</b></td><td>'+r.l+'</td>'+
+   '<td style="font-weight:600;color:'+col+'">'+(r.p?Math.round(r.w/r.p*100):0)+'%</td>'+
+   (mode!=='singles'?'<td class="hideSm"><b>'+r.ind+'</b></td>':'')+
+   '<td style="text-align:right;font-weight:600">'+diffTxt(r.pf,r.pa)+'</td></tr>'}).join('')+'</table></div>'}
+function renderTable(){
  ['doubles','singles','overall'].forEach(function(v){
   var card=document.getElementById('table-'+v),btn=document.getElementById('tt-'+v);
   if(card)card.classList.toggle('hidden',tableView!==v);
   if(btn)btn.classList.toggle('on',tableView===v)});
+ ['today','week','month','all'].forEach(function(v){
+  var b=document.getElementById('per-'+v);if(b)b.classList.toggle('on',tablePeriod===v)});
+ var perLabel={today:'Today',week:'This week',month:'This month',all:'All time'}[tablePeriod];
+ document.querySelectorAll('.perLabel').forEach(function(e){e.textContent=perLabel});
+ var list=periodMatches(),s=stats(list);
+ var td=list.filter(function(m){return m.mode==='doubles'}).length;
+ var pts=list.reduce(function(a,m){return a+m.scoreA+m.scoreB},0);
+ document.getElementById('tableTiles').innerHTML=
+  '<div class="tile"><b>'+list.length+'</b><span>Matches</span></div>'+
+  '<div class="tile"><b>'+td+'</b><span>Doubles</span></div>'+
+  '<div class="tile"><b>'+(list.length-td)+'</b><span>Singles</span></div>'+
+  '<div class="tile"><b>'+pts+'</b><span>Points</span></div>';
+ document.getElementById('tablePeriodNote').textContent=perLabel+' leaderboard — switch the period above for daily, weekly, monthly or all-time.';
  var dpWeek=document.getElementById('dp-week'),dpAll=document.getElementById('dp-all');
  if(dpWeek){dpWeek.classList.toggle('on',doublesPeriod==='week');dpAll.classList.toggle('on',doublesPeriod==='all')}
  var pairStats=doublesPeriod==='week'?stats(matchesBetween(weekStartOf(new Date()),
-   new Date(weekStartOf(new Date()).getTime()+7*864e5))):s;
+   new Date(weekStartOf(new Date()).getTime()+7*864e5))):stats();
  var pairRows=pairStats.teams.filter(function(t){return t.p>0});
  document.getElementById('teamTable').innerHTML=pairRows.length?
-  '<table><tr><th># Pair / Team</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
-  pairRows.map(function(t,i){return '<tr class="'+(i===0&&t.w>0?'first':'')+'"><td>'+(i+1)+'. <span style="color:'+t.color+'">●</span> '+esc(t.name)+'</td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.l+'</td><td>'+t.pf+'</td><td>'+t.pa+'</td><td>'+diffTxt(t.pf,t.pa)+'</td><td><b>'+t.pts+'</b></td></tr>'}).join('')+'</table>'
-  :'<p class="small">No doubles pairs played in this period yet.</p>';
- document.getElementById('singlesTable').innerHTML=s.singles.length?
-  '<table><tr><th># Player</th><th>P</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Pts</th></tr>'+
-  s.singles.map(function(p,i){return '<tr class="'+(i===0&&p.sw>0?'first':'')+'"><td><span class="vsavatars">'+
-   avatarHTML(p.key,p.name,'#2ee6a8',30)+'<span>'+(i+1)+'. '+esc(p.name)+'</span></span></td>'+
-   '<td>'+p.sp+'</td><td>'+p.sw+'</td><td>'+p.sl+'</td>'+
-   '<td>'+(p.sp?Math.round(p.sw/p.sp*100):0)+'%</td><td>'+p.spf+'</td><td>'+p.spa+'</td>'+
-   '<td>'+diffTxt(p.spf,p.spa)+'</td><td><b>'+(p.sw*2)+'</b></td></tr>'}).join('')+'</table>'
-  :'<p class="small">No singles matches yet. Play a singles match and the ranking will appear here.</p>';
- document.getElementById('playerTable').innerHTML=
-  '<table><tr><th>Player</th><th>Singles</th><th>Doubles</th><th>Total</th><th>Win%</th><th>Ind. pts</th><th>Diff</th></tr>'+
-  s.players.map(function(p){var tp=p.sp+p.dp,tw=p.sw+p.dw;
-   return '<tr><td><span class="vsavatars">'+avatarHTML(p.key,p.name,'#1c4634',34)+
-   '<span>'+esc(p.name)+'<div class="small">'+esc(p.team)+'</div></span></span></td>'+
-   '<td>'+p.sw+'W–'+p.sl+'L</td><td>'+p.dw+'W–'+p.dl+'L</td>'+
-   '<td><b>'+tw+'W–'+(tp-tw)+'L</b></td>'+
-   '<td>'+(tp?Math.round(tw/tp*100):0)+'%</td><td>'+p.ind+'</td>'+
-   '<td>'+diffTxt(p.pf,p.pa)+'</td></tr>'}).join('')+'</table>'}
+  '<div class="card" style="padding:4px 8px;overflow:hidden"><table><tr><th style="width:36px">#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>L</th><th>Diff</th><th style="text-align:right">Pts</th></tr>'+
+  pairRows.map(function(t,i){return '<tr><td class="condensed" style="font-size:20px;font-weight:700;color:'+t.color+'">'+(i+1)+'</td>'+
+   '<td style="text-align:left"><span class="vsavatars"><span style="color:'+t.color+'">●</span><span style="min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(t.name)+'</b>'+
+   '<span class="small">PF '+t.pf+' · PA '+t.pa+'</span></span></span></td>'+
+   '<td>'+t.p+'</td><td><b>'+t.w+'</b></td><td>'+t.l+'</td><td>'+diffTxt(t.pf,t.pa)+'</td>'+
+   '<td style="text-align:right" class="condensed"><b style="font-size:20px;color:'+t.color+'">'+t.pts+'</b></td></tr>'}).join('')+'</table></div>'
+  :'<div class="card center small">No doubles pairs played in this period yet.</div>';
+ var indRows=s.players.filter(function(p){return p.dp>0}).map(function(p){
+  return{key:p.key,name:p.name,team:p.team,p:p.dp,w:p.dw,l:p.dl,pf:p.dpf,pa:p.dpa,ind:p.ind}});
+ document.getElementById('indivDoubles').innerHTML=indRows.length?
+  '<div class="eyebrow">Individual doubles</div>'+playerTableHTML(indRows,'doubles')+
+  '<p class="small">Individual points are credited when the scorer is tapped; quick panel points stay unknown.</p>':'';
+ document.getElementById('singlesTable').innerHTML=playerTableHTML(s.singles.map(function(p){
+  return{key:p.key,name:p.name,team:p.team,p:p.sp,w:p.sw,l:p.sl,pf:p.spf,pa:p.spa,ind:p.ind}}),'singles');
+ document.getElementById('playerTable').innerHTML=playerTableHTML(s.players
+  .filter(function(p){return p.sp+p.dp>0}).map(function(p){
+  return{key:p.key,name:p.name,team:p.team,p:p.sp+p.dp,w:p.sw+p.dw,l:p.sl+p.dl,pf:p.pf,pa:p.pa,ind:p.ind}}),'overall');
+}
 function dayKey(iso){return new Date(iso).toDateString()}
 function matchLine(m){return esc(m.A.name)+' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+
  ' <span class="small">('+(m.mode==='singles'?'Singles':'Doubles')+')</span>'}
@@ -774,38 +1038,50 @@ function deleteSelected(){var ids=Object.keys(selectedMatches);
   tombstoneMatches(ids);
   state.matches=state.matches.filter(function(m){return ids.indexOf(m.id)<0});
   if(state.lastFinished&&ids.indexOf(state.lastFinished.id)>=0)state.lastFinished=null;
-  selectMode=false;selectedMatches={};save();render()},true)}
+  selectMode=false;selectedMatches={};logAdmin('Deleted matches','Deleted '+ids.length+' selected match(es)');save();render()},true)}
 function tombstoneMatches(ids){
  state.tombstones=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
  ids.forEach(function(id){if(state.tombstones.matchIds.indexOf(id)<0)
   state.tombstones.matchIds.push(id)})}
 function renderHistory(){
- var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
- document.getElementById('todaySummary').innerHTML=today.length?
-  today.map(matchLine).join('<br>'):'No matches yet today.';
- if(!state.matches.length){document.getElementById('history').innerHTML='<p class="small">No matches saved yet.</p>';return}
- var html='',lastDay='';
- state.matches.forEach(function(m){var d=dayKey(m.date);
-  if(d!==lastDay){html+='<h4 style="margin:14px 0 4px">'+esc(d)+'</h4>';lastDay=d}
-  html+='<div class="hist">'+(selectMode?'<label class="checkrow"><input type="checkbox" '+
-   (selectedMatches[m.id]?'checked':'')+' onchange="toggleSelected(\''+m.id+'\',this.checked)"></label>':'')+
-   '<div class="vsavatars">'+
-   avatarHTML(m.A.players[0].key,m.A.name,m.A.color,36)+
-   '<div><span class="'+(m.winnerKey===m.A.key?'win':'')+'">'+esc(m.A.name)+'</span> <b>'+m.scoreA+'–'+m.scoreB+'</b> '+
-   '<span class="'+(m.winnerKey===m.B.key?'win':'')+'">'+esc(m.B.name)+'</span>'+
-   '<div class="small">'+(m.mode==='singles'?'👤 Singles':'👥 Doubles')+' · '+m.target+' points · '+
-   new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div>'+
-   '<div class="small">'+esc(m.A.players.map(function(p){return p.name}).join(' & '))+' vs '+
-   esc(m.B.players.map(function(p){return p.name}).join(' & '))+'</div>'+
-   '<div class="small">'+esc(breakdownText(m))+'</div></div>'+
-   avatarHTML(m.B.players[0].key,m.B.name,m.B.color,36)+'</div>'+
-   (adminMode?'<div><button class="secondary smallbtn" onclick="editMatch(\''+m.id+'\')">Edit</button> '+
-   '<button class="danger smallbtn" onclick="deleteMatch(\''+m.id+'\')">Delete</button></div>':'')+'</div>'});
- document.getElementById('history').innerHTML=html;
+ var hs=document.getElementById('histAdminStatus');
+ if(hs)hs.textContent=adminMode?'🔓 Admin mode is on — you can add, edit and delete results. Lock it in the Teams tab when done.'
+  :'🔒 Everyone in the room can view and copy history. Adding, editing or deleting results is admin-only — select an admin profile in Teams.';
  var sb=document.getElementById('selectModeBtn'),db=document.getElementById('deleteSelectedBtn');
  if(sb)sb.textContent=selectMode?'Cancel selection':'Select matches (admin)';
- if(db)db.classList.toggle('hidden',!selectMode)}
+ if(db)db.classList.toggle('hidden',!selectMode);
+ if(!state.matches.length){document.getElementById('history').innerHTML='<div class="card center small" style="margin-top:24px;padding:32px 16px">No matches saved yet.</div>';return}
+ var html='',lastDay='';
+ state.matches.forEach(function(m){var d=dayKey(m.date);
+  if(d!==lastDay){
+   var count=state.matches.filter(function(x){return dayKey(x.date)===d}).length;
+   var label=d===new Date().toDateString()?'Today':d;
+   html+='<div class="dayhead"><span>'+esc(label)+'</span><span style="text-transform:none;letter-spacing:0;font-family:Barlow,sans-serif;font-size:14px">'+count+' match'+(count===1?'':'es')+'</span></div>';lastDay=d}
+  var aw=m.winnerKey===m.A.key;
+  function side(S,score,won){
+   return '<div class="histside"><span class="vsavatars">'+S.players.map(function(pl){
+     return avatarHTML(pl.key,pl.name,S.color,26)}).join('')+'</span>'+
+    '<span class="hname" style="'+(won?'font-weight:700':'color:var(--dim)')+'">'+esc(S.name)+
+    (m.mode==='doubles'?'<span class="small"> · '+esc(S.players.map(function(pl){return pl.name}).join(' & '))+'</span>':'')+'</span>'+
+    (won?'<span style="color:'+S.color+'">🏆</span>':'')+
+    '<span class="hscore" style="'+(won?'':'color:var(--dim)')+'">'+score+'</span></div>'}
+  html+='<div class="histcard">'+
+   (selectMode&&adminMode?'<label class="checkrow" style="margin-bottom:8px"><input type="checkbox" '+
+    (selectedMatches[m.id]?'checked':'')+' onchange="toggleSelected(\''+m.id+'\',this.checked)"> Select this match</label>':'')+
+   side(m.A,m.scoreA,aw)+side(m.B,m.scoreB,!aw)+
+   (m.mode==='doubles'?'<div class="small" style="margin-top:6px;font-weight:600">'+esc(breakdownText(m))+'</div>':'')+
+   '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--border);margin-top:8px;padding-top:8px">'+
+   '<span class="chip" style="'+(m.mode==='singles'?'background:var(--accent);color:var(--on-accent)':'')+'">'+(m.mode==='singles'?'Singles':'Doubles')+'</span>'+
+   '<span class="chip">'+m.target+' pts</span>'+
+   '<span class="small">'+new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span>'+
+   (adminMode?'<span style="margin-left:auto;display:flex;gap:4px"><button class="secondary smallbtn" onclick="editMatch(\''+m.id+'\')">✏️ Edit</button>'+
+   '<button class="danger smallbtn" onclick="deleteMatch(\''+m.id+'\')">🗑 Delete</button></span>':'')+
+   '</div></div>'});
+ document.getElementById('history').innerHTML=html;
+}
 function deleteMatch(id){requireAdmin(function(){if(!confirm('Delete this result? Table will update.'))return;
+ var _m=state.matches.filter(function(x){return x.id===id})[0];
+ logAdmin('Deleted match',_m?(_m.A.name+' '+_m.scoreA+'–'+_m.scoreB+' '+_m.B.name+' ('+_m.mode+', '+_m.target+' pts)'):id);
  tombstoneMatches([id]);
  state.matches=state.matches.filter(function(m){return m.id!==id});
  if(state.lastFinished&&state.lastFinished.id===id)state.lastFinished=null;
@@ -830,6 +1106,7 @@ function editMatch(id){requireAdmin(function(){
   if(sumA!==a)m.unknownA=Math.max(0,(m.unknownA||0)+(a-sumA));
   if(sumB!==b)m.unknownB=Math.max(0,(m.unknownB||0)+(b-sumB))}
  if(state.lastFinished&&state.lastFinished.id===id)state.lastFinished=m;
+ logAdmin('Edited match',m.A.name+' '+a+'–'+b+' '+m.B.name+' ('+m.mode+', '+m.target+' pts)');
  save();render();alert('Result updated')},true)}
 function addManualResult(){requireAdmin(function(){
  var mode=document.getElementById('manMode').value;
@@ -846,7 +1123,7 @@ function addManualResult(){requireAdmin(function(){
   winnerKey:a>b?A.key:B.key,manual:true};
  if(mode==='singles'){m.scorers[A.players[0].key]=a;m.scorers[B.players[0].key]=b}
  m.rotation=computeRotation(m);
- state.matches.unshift(m);state.lastFinished=m;save();render();
+ state.matches.unshift(m);state.lastFinished=m;logAdmin('Added manual result',A.name+' '+a+'–'+b+' '+B.name+' ('+mode+', '+target+' pts)');save();render();
  alert('Manual result added')},true)}
 function photoBtns(key){
  return '<div class="pbtns"><button class="secondary smallbtn" onclick="pickPhoto(\''+key+'\')">📷 '+
@@ -902,7 +1179,7 @@ function removeTeamInner(id){if(state.teams.length<=2){alert('Minimum 2 teams');
  if(state.live&&state.live.mode==='doubles'&&(state.live.A.key===id||state.live.B.key===id)){
   alert('This team is in a live match. Finish or abandon it first.');return}
  var t=team(id);if(!confirm('Remove '+(t?t.name:'team')+'? Past results stay in history/table.'))return;
- state.teams=state.teams.filter(function(x){return x.id!==id});save();render()}
+ state.teams=state.teams.filter(function(x){return x.id!==id});logAdmin('Removed team',t?t.name:id);save();render()}
 function addSolo(){var n=document.getElementById('newSolo').value.trim();
  if(!n){alert('Enter a player name');return}
  state.solo.push({id:uid(),name:n});
@@ -913,8 +1190,9 @@ function removeSoloInner(id){
    (state.live.A.key==='s:'+id||state.live.B.key==='s:'+id)){
   alert('This player is in a live match. Finish or abandon it first.');return}
  if(!confirm('Remove this singles player? Past results stay in history.'))return;
+ var _sp=state.solo.filter(function(x){return x.id===id})[0];
  state.solo=state.solo.filter(function(x){return x.id!==id});
- delete state.photos['s:'+id];save();render()}
+ delete state.photos['s:'+id];logAdmin('Removed player',_sp?_sp.name:id);save();render()}
 var pendingPhotoKey=null;
 function pickPhoto(key){pendingPhotoKey=key;
  var inp=document.getElementById('photoInput');inp.value='';inp.click()}
@@ -1078,7 +1356,7 @@ function renderBadges(){
  tb.innerHTML='<h3 style="margin:10px 0 4px">Weekly titles</h3>'+titleRows(t.weeks,'weeks')+
   '<h3 style="margin:14px 0 4px">Monthly titles</h3>'+titleRows(t.months,'months')}
 function renderStats(){
- ['profiles','boards','badges','reports','challenges'].forEach(function(v){
+ ['profiles','boards','badges','reports','challenges','h2h'].forEach(function(v){
   var el=document.getElementById('stats-'+v),btn=document.getElementById('st-'+v);
   if(el)el.classList.toggle('hidden',statsView!==v);
   if(btn)btn.classList.toggle('on',statsView===v)});
@@ -1264,7 +1542,9 @@ function addCustomChallenge(){
  document.getElementById('custName').value='';save();render()}
 function deleteCustomChallenge(id){requireAdmin(function(){
  if(!confirm('Delete this custom challenge?'))return;
+ var _c=(state.customChallenges||[]).filter(function(c){return c.id===id})[0];
  state.customChallenges=(state.customChallenges||[]).filter(function(c){return c.id!==id});
+ logAdmin('Deleted custom challenge',_c?_c.name:id);
  save();render()})}
 /* Admin PINs (hashed, this device only; shared PIN = two admins) */
 var adminMode=sessionStorage.getItem('smashLogAdminMode')==='1';
@@ -1376,7 +1656,7 @@ function unlockAdmin(){
    document.getElementById('adminUnlockPin').value='';render();
    alert('Admin mode unlocked for this session')}
   else alert('Wrong PIN')})}
-function lockAdmin(){adminMode=false;adminLevel='';sessionStorage.removeItem('smashLogAdminMode');sessionStorage.removeItem('smashLogAdminLevel');
+function lockAdmin(){adminLogOpen=false;adminMode=false;adminLevel='';sessionStorage.removeItem('smashLogAdminMode');sessionStorage.removeItem('smashLogAdminLevel');
  selectMode=false;selectedMatches={};render()}
 function pinHashStored(){return localStorage.getItem('smashLogAdminPin')||''}
 function pin2HashStored(){return localStorage.getItem('smashLogAdminPin2')||''}
@@ -1401,12 +1681,12 @@ function setAdminPin(){
    var ap=playerByKey(state.admins.primaryKey);
    state.admins.primaryName=document.getElementById('admin1Name').value.trim()||(ap?ap.name:'');
    adminMode=true;adminLevel='primary';sessionStorage.setItem('smashLogAdminMode','1');sessionStorage.setItem('smashLogAdminLevel','primary');
-   document.getElementById('pinInput').value='';save();renderPinStatus();
+   document.getElementById('pinInput').value='';logAdmin('Admin PIN changed','First admin PIN set/changed (value not logged)');save();renderPinStatus();renderAdminLog();
    alert('Shared admin PIN set. Share it only with the second admin.')})};
  if(pinHashStored())requirePin(apply,'primary');else apply()}
 function removeAdminPin(){
  if(!pinHashStored()){alert('No shared PIN set');return}
- requirePin(function(){localStorage.removeItem('smashLogAdminPin');renderPinStatus();
+ requirePin(function(){localStorage.removeItem('smashLogAdminPin');logAdmin('Admin PIN removed','First admin PIN removed (value not logged)');save();renderPinStatus();renderAdminLog();
   alert('Shared admin PIN removed')},'primary')}
 function setSecondAdmin(){
  var name=document.getElementById('admin2Name').value.trim();
@@ -1425,7 +1705,7 @@ function setSecondAdmin(){
    state.admins.secondName=name||(sp?sp.name:'');
    if(changed){delete state.admins.secondClaimHash;delete state.admins.secondClaimedAt;
     delete state.admins.secondCodeHash;localStorage.removeItem('smashLogAdminPin2')}
-   var done=function(){document.getElementById('pin2Input').value='';save();renderPinStatus();
+   var done=function(){document.getElementById('pin2Input').value='';logAdmin('Second admin updated',(state.admins.secondName||'Second admin')+' — access code set/changed (value not logged)');save();renderPinStatus();renderAdminLog();
      alert('Second admin updated. Give them only their access code — not your PIN.')};
    if(v)secondCodeHash(v).then(function(h){state.admins.secondCodeHash=h;
      localStorage.removeItem('smashLogAdminPin2');done()});
@@ -1437,8 +1717,9 @@ function removeSecondAdmin(){
   if(state.admins){state.admins.secondName='';state.admins.secondKey='';
    delete state.admins.secondClaimHash;delete state.admins.secondClaimedAt;
    delete state.admins.secondCodeHash}
+  logAdmin('Second admin removed','Second admin profile removed');
   if(adminLevel==='second')lockAdmin();
-  save();renderPinStatus();alert('Second admin removed')},true,'primary')}
+  save();renderPinStatus();renderAdminLog();alert('Second admin removed')},true,'primary')}
 function resetSecondClaim(){
  var a=state.admins||{};
  if(!a.secondClaimHash){alert('Second admin has not claimed a phone yet');return}
@@ -1472,23 +1753,52 @@ function clearToday(){requireAdmin(function(){
  tombstoneMatches(today.map(function(m){return m.id}));
  state.matches=state.matches.filter(function(m){return dayKey(m.date)!==new Date().toDateString()});
  if(state.lastFinished&&dayKey(state.lastFinished.date)===new Date().toDateString())state.lastFinished=null;
- save();render();alert("Today's matches deleted")},true)}
+ logAdmin('Cleared today','Deleted '+today.length+' match(es) from today');save();render();alert("Today's matches deleted")},true)}
 function clearAllHistory(){requireAdmin(function(){
  if(!state.matches.length){alert('History is already empty');return}
  if(!confirm('Clear ALL match history? Table, stats, badges and challenges reset. This syncs to the room.'))return;
  tombstoneMatches(state.matches.map(function(m){return m.id}));
  state.tombstones.clearedBefore=Date.now();
  state.matches=[];state.lastFinished=null;state.live=null;state.session=null;
- save();render();alert('All history cleared')},true)}
+ logAdmin('Cleared all history','All match history cleared; admin log kept');save();render();alert('All history cleared')},true)}
 function fullReset(){requireAdmin(function(){
  var v=prompt('Full reset deletes teams, players, photos, history and challenges in this room. Type RESET to confirm:');
  if(v!=='RESET'){if(v!==null)alert('Reset cancelled — type RESET exactly');return}
  var keepTomb=state.tombstones||{matchIds:[],clearedBefore:0,resetAt:0};
  keepTomb.clearedBefore=Date.now();keepTomb.resetAt=Date.now();
  var admins=state.admins||{primaryName:'',secondName:'',primaryKey:'',secondKey:''};
- state=defaultState();state.tombstones=keepTomb;state.admins=admins;
+ var keepLog=state.adminLog||[];
+ state=defaultState();state.tombstones=keepTomb;state.admins=admins;state.adminLog=keepLog;
+ logAdmin('Full reset','Room data reset to defaults; admin log kept');
  save();render();alert('Room data reset to defaults')},true,'primary')}
 
+
+var adminLogOpen=false;
+function toggleAdminLog(){if(!adminMode)return;adminLogOpen=!adminLogOpen;renderAdminLog()}
+function adminActor(){
+ var a=state.admins||{};
+ if(adminLevel==='second')return{name:a.secondName||'Second admin',role:'second admin'};
+ return{name:a.primaryName||'First admin',role:'first admin'}}
+function logAdmin(action,details){
+ state.adminLog=state.adminLog||[];
+ var actor=adminActor();
+ state.adminLog.unshift({id:uid(),at:new Date().toISOString(),admin:actor.name,role:actor.role,action:action,details:details||''});
+ if(state.adminLog.length>300)state.adminLog=state.adminLog.slice(0,300)}
+function renderAdminLog(){
+ var card=document.getElementById('adminLogCard');if(!card)return;
+ card.classList.toggle('hidden',!adminMode);
+ var btn=document.getElementById('adminLogToggle'),list=document.getElementById('adminLogList');
+ if(!adminMode){adminLogOpen=false;if(list)list.classList.add('hidden');return}
+ if(btn)btn.textContent=adminLogOpen?'Hide changes':'Show changes';
+ if(list){list.classList.toggle('hidden',!adminLogOpen);
+  var rows=(state.adminLog||[]);
+  list.innerHTML=rows.length?rows.map(function(e){
+   return '<div class="dashrow"><div class="grow"><b>'+esc(e.action)+'</b>'+
+    (e.details?'<div class="small">'+esc(e.details)+'</div>':'')+
+    '<div class="small">'+esc(e.admin)+' ('+esc(e.role)+') · '+
+    new Date(e.at).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})+' '+
+    new Date(e.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div></div></div>'}).join('')
+   :'<p class="small">No admin changes logged yet.</p>'}}
 function shareSummary(){var s=stats();
  var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
  var txt='🏸 Smash Log — '+new Date().toDateString()+'\n';
@@ -1508,105 +1818,137 @@ function shareSummary(){var s=stats();
  else alert(txt)}
 
 /* ===== Dashboard (home/overview; read-only view of existing data) ===== */
-function dashTopRow(label,p,detail){
- if(!p)return '<div class="dashrow"><div class="grow"><div class="small">'+label+'</div><b>None yet</b></div></div>';
- return '<div class="dashrow clickable" onclick="openProfile(\''+p.key+'\')">'+
-  avatarHTML(p.key,p.name,p.color||'#c8f542',36)+
-  '<div class="grow"><div class="small">'+label+'</div><b>'+esc(p.name)+'</b>'+
-  '<div class="small">'+esc(detail)+'</div></div></div>'}
+var dashFormat='overall';
+function setDashFormat(v){dashFormat=v;renderDashboard()}
+function pColor(key){var p=playerByKey(key);return p?p.color:'#c8f542'}
+function dailySummaryHTML(){
+ var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
+ var d=today.filter(function(m){return m.mode==='doubles'}).length,sg=today.length-d;
+ var wins={};
+ today.forEach(function(m){var W=m.winnerKey===m.A.key?m.A:m.B;
+  if(m.mode==='doubles'){wins['t:'+W.name]=wins['t:'+W.name]||{name:W.name,color:W.color,n:0,singles:false};wins['t:'+W.name].n++}
+  else{var k=W.players[0].key;wins[k]=wins[k]||{name:W.name,color:W.color,n:0,singles:true,key:k};wins[k].n++}});
+ var pills=Object.values(wins).sort(function(a,b){return b.n-a.n}).map(function(w){
+  return '<span class="chip" style="background:'+softColor(w.color)+';color:'+w.color+'">'+
+   (w.singles?avatarHTML(w.key,w.name,w.color,22)+' ':'🏆 ')+esc(w.name)+': '+w.n+(w.singles?' singles win':' win')+(w.n>1?'s':'')+'</span>'}).join('');
+ return '<div class="card dailysum"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
+  '<span class="sectitle">Today</span><span class="small">'+today.length+' match'+(today.length===1?'':'es')+' · '+d+' doubles · '+sg+' singles</span></div>'+
+  (today.length?'<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">'+pills+'</div>'
+   :'<p class="small" style="margin:4px 0 0">No matches yet today — first set decides the bragging rights.</p>')+
+  '<button class="secondary smallbtn" style="margin-top:12px" onclick="shareSummary()">📋 Copy today\'s summary</button></div>'}
+function renderDailySummaries(){['dailyMatch','dailyTable','dailyHistory'].forEach(function(id){
+ var el=document.getElementById(id);if(el)el.innerHTML=dailySummaryHTML()})}
 function renderDashboard(){
  var el=document.getElementById('dashboard');if(!el)return;
  var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
  var todayPts=today.reduce(function(a,m){return a+m.scoreA+m.scoreB},0);
- var todayPlayers={};today.forEach(function(m){m.A.players.concat(m.B.players)
-  .forEach(function(p){todayPlayers[p.key]=1})});
+ var td=today.filter(function(m){return m.mode==='doubles'}).length;
  var s=stats();
- var topOverall=s.players.filter(function(p){return p.sp+p.dp>0})[0]||null;
- var topDoubles=s.players.filter(function(p){return p.dp>0})
-  .slice().sort(function(a,b){return b.dw-a.dw||(b.dpf-b.dpa)-(a.dpf-a.dpa)||b.dpf-a.dpf})[0]||null;
- var topSingles=s.singles[0]||null;
- // live / next match
- var liveHTML;
+ var dateStr=new Date().toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+ var room=(window.sync&&sync.room)?sync.room:'';
+ // live/next card
+ var liveCard;
  if(state.live){var l=state.live;
-  liveHTML='<div class="dashscore"><span style="color:'+l.A.color+'">'+esc(l.A.name)+' '+l.scoreA+
-   '</span> – <span style="color:'+l.B.color+'">'+l.scoreB+' '+esc(l.B.name)+'</span></div>'+
-   '<p class="center small">'+(l.mode==='singles'?'Singles':'Doubles')+' · '+l.target+' points'+
-   (l.deuce?' · Deuce — 2 in a row wins':'')+' · '+
-   esc((l.serve==='A'?l.A:l.B).name)+' serving</p>'+
-   '<button style="width:100%" onclick="showTab(\'match\')">▶ Open live match</button>';
- }else if(state.lastFinished&&state.lastFinished.rotation){
-  var m=state.lastFinished,nxt=m.rotation;
-  liveHTML='<p class="center" style="font-size:18px;margin:4px 0">Last: '+esc(m.A.name)+
-   ' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+'</p>'+
-   '<p class="center small">'+esc(nxt.note||'')+'</p>'+
-   '<button style="width:100%" onclick="winnerStays();showTab(\'match\')">▶ Next: '+esc(nxt.nextLabel)+'</button>';
+  liveCard='<div class="card clickable" onclick="showTab(\'match\')">'+
+   '<div style="color:var(--danger);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em">● Live · '+l.mode+' · '+l.target+' points</div>'+
+   '<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:8px">'+
+   '<div style="min-width:0"><div class="condensed" style="font-size:24px;font-weight:700;text-transform:uppercase;line-height:1;color:'+l.A.color+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(l.A.name)+'</div><div class="small">'+esc(l.A.sub)+'</div></div>'+
+   '<div class="condensed" style="font-size:48px;font-weight:700;line-height:1">'+l.scoreA+'–'+l.scoreB+'</div>'+
+   '<div style="min-width:0;text-align:right"><div class="condensed" style="font-size:24px;font-weight:700;text-transform:uppercase;line-height:1;color:'+l.B.color+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(l.B.name)+'</div><div class="small">'+esc(l.B.sub)+'</div></div></div>'+
+   '<p style="margin:8px 0 0;font-weight:600;color:var(--accent);font-size:14px">Tap to keep scoring →</p></div>';
+ }else if(state.lastFinished){
+  var m=state.lastFinished,W=m.winnerKey===m.A.key?m.A:m.B,L=m.winnerKey===m.A.key?m.B:m.A;
+  liveCard='<div class="card"><span class="sectitle">Next match</span>'+
+   '<p class="small" style="margin:4px 0 0">Last set: <b style="color:var(--text)">'+esc(W.name)+' '+Math.max(m.scoreA,m.scoreB)+'–'+Math.min(m.scoreA,m.scoreB)+' '+esc(L.name)+'</b>. Rotation suggestion is ready in the Match tab.</p>'+
+   '<button class="pillbtn" style="margin-top:8px;font-size:18px;padding:8px 16px" onclick="showTab(\'match\')">▶ See next match</button></div>';
  }else{
-  liveHTML='<p class="small" style="margin:4px 0">No live match. '+
-   (state.matches.length?'Start the next match when players are ready.':
-    'Play your first match to fill this dashboard.')+'</p>'+
-   '<button style="width:100%" onclick="showTab(\'match\')">▶ Start match</button>';
+  liveCard='<div class="card"><span class="sectitle">Next match</span>'+
+   '<p class="small" style="margin:4px 0 0">'+(state.matches.length?'No match in progress. Start the next set when the court is ready.':'No matches saved yet — start your first set and the dashboard fills in.')+'</p></div>';
  }
- // badges (holders only, compact)
- var badges=badgeHolders();
- var badgeHTML=badges.map(function(b){
-  return '<div class="dashrow"><div class="grow"><b>'+b.icon+' '+esc(b.name)+'</b>'+
-   '<div class="small">'+(b.holders.length
-     ? b.holders.map(function(h){return esc(h.name)}).join(', ')
-     : 'None yet')+'</div></div></div>'}).join('');
- // weekly challenges: nearest to completion first, top 3 + count done
+ // today win pills
+ var wins={};
+ today.forEach(function(m){var W=m.winnerKey===m.A.key?m.A:m.B;
+  W.players.forEach(function(pl){wins[pl.key]=wins[pl.key]||{key:pl.key,name:pl.name,color:W.color,n:0};wins[pl.key].n++})});
+ var winPills=Object.values(wins).sort(function(a,b){return b.n-a.n}).slice(0,4).map(function(w){
+  return '<span class="chip" style="background:'+softColor(w.color)+';color:'+w.color+'">'+avatarHTML(w.key,w.name,w.color,22)+' '+esc(w.name)+': '+w.n+' win'+(w.n>1?'s':'')+' today</span>'}).join('');
+ // top players toggle top3
+ var rows;
+ if(dashFormat==='doubles')rows=s.players.filter(function(p){return p.dp>0}).slice()
+  .sort(function(a,b){return b.dw-a.dw||(b.dpf-b.dpa)-(a.dpf-a.dpa)||b.dpf-a.dpf})
+  .map(function(p){return{key:p.key,name:p.name,p:p.dp,w:p.dw,l:p.dl,diff:p.dpf-p.dpa}});
+ else if(dashFormat==='singles')rows=s.singles.map(function(p){
+  return{key:p.key,name:p.name,p:p.sp,w:p.sw,l:p.sl,diff:p.spf-p.spa}});
+ else rows=s.players.filter(function(p){return p.sp+p.dp>0}).map(function(p){
+  return{key:p.key,name:p.name,p:p.sp+p.dp,w:p.sw+p.dw,l:p.sl+p.dl,diff:p.pf-p.pa}});
+ var topHTML=rows.length?rows.slice(0,3).map(function(r,i){
+  var col=pColor(r.key);
+  return '<div class="card clickable" style="display:flex;gap:12px;align-items:center;padding:10px 16px;margin-bottom:8px" onclick="openProfile(\''+r.key+'\')">'+
+   '<span class="condensed" style="width:24px;text-align:center;font-size:24px;font-weight:700;color:'+col+'">'+(i+1)+'</span>'+
+   avatarHTML(r.key,r.name,col,38)+
+   '<div style="flex:1;min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(r.name)+'</b>'+
+   '<div class="small">'+r.p+'P · '+r.w+'W–'+r.l+'L · diff '+(r.diff>0?'+':'')+r.diff+'</div></div>'+
+   '<span class="condensed" style="font-size:24px;font-weight:700;color:'+col+'">'+(r.p?Math.round(r.w/r.p*100):0)+'%</span></div>'}).join('')
+  :'<div class="card center small">No '+dashFormat+' results yet.</div>';
+ // badges 2col
+ var badgeHTML=badgeHolders().map(function(b){
+  return '<div class="badgecard"><div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(b.name)+'</div>'+
+   '<div style="margin-top:4px;font-weight:600;line-height:1.25">'+(b.holders.length
+     ?b.holders.slice(0,3).map(function(h){return avatarHTML(h.key,h.name,pColor(h.key),22)}).join(' ')+' '+b.holders.map(function(h){return esc(h.name)}).join(' & ')
+     :'<span class="small">None yet</span>')+'</div></div>'}).join('');
+ // challenges top4
  var ch=weeklyChallenges().slice().sort(function(a,b){
-  return (b.progress/b.target)-(a.progress/a.target)});
- var chDone=ch.filter(function(c){return c.progress>=c.target}).length;
- var chHTML=ch.slice(0,3).map(function(c){return challengeHTML(c)}).join('')+
-  '<p class="small" style="margin:8px 0 0">'+chDone+' of '+ch.length+
-  ' weekly challenges complete · <a href="#" onclick="setStatsView(\'challenges\');showTab(\'stats\');return false" style="color:var(--accent)">see all</a></p>';
- // recent results (state.matches is newest-first)
- var recent=state.matches.slice(0,5);
+  return (b.progress/b.target)-(a.progress/a.target)}).slice(0,4);
+ var chHTML=ch.map(function(c){var pct=Math.min(100,Math.round(c.progress/c.target*100));
+  return '<div class="card" style="padding:10px 16px;margin-bottom:8px">'+
+   '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.name)+(c.progress>=c.target?' ✓':'')+'</b>'+
+   '<span style="font-size:14px;font-weight:700;color:var(--accent)">'+Math.min(c.progress,c.target)+'/'+c.target+'</span></div>'+
+   '<div class="prog" style="height:8px;margin:6px 0 4px"><div style="width:'+pct+'%"></div></div>'+
+   '<div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(c.who?'Closest: '+esc(c.who):'Nobody on the board yet this week')+'</div></div>'}).join('');
+ // recent latest4
+ var recent=state.matches.slice(0,4);
  var recentHTML=recent.length?recent.map(function(m){
-   return '<div class="dashrow"><div class="grow">'+matchLine(m)+
-    '<div class="small">'+new Date(m.date).toLocaleDateString([],{day:'numeric',month:'short'})+
-    ' · '+new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+
-    '</div></div></div>'}).join('')
-  :'<p class="small">No results yet.</p>';
- // sync status (sync object lives in the second script; guard on first render)
- var syncHTML;
- if(window.sync&&sync.room){
-  syncHTML='<p style="margin:4px 0"><b>'+esc(sync.status||'Sync room joined')+'</b></p>'+
-   '<p class="small">Room <b>'+esc(sync.room)+'</b> — live score, teams, photos, table and history sync to everyone with this code. One scorekeeper at a time.</p>';
- }else{
-  syncHTML='<p style="margin:4px 0"><b>⚪ Sync off</b></p>'+
-   '<p class="small">Scores are only on this phone. Create or join a room in Teams to sync with friends.</p>';
- }
+  var aw=m.winnerKey===m.A.key;
+  return '<div class="card clickable" style="padding:10px 16px;margin-bottom:8px" onclick="showTab(\'history\')">'+
+   '<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+(aw?'font-weight:700':'color:var(--dim)')+'">'+esc(m.A.name)+'</span>'+
+   '<span class="condensed" style="font-size:24px;font-weight:700">'+m.scoreA+'–'+m.scoreB+'</span>'+
+   '<span style="flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+(!aw?'font-weight:700':'color:var(--dim)')+'">'+esc(m.B.name)+'</span></div>'+
+   '<div class="small">'+(m.mode==='singles'?'Singles':'Doubles')+' · '+m.target+' pts · '+
+   new Date(m.date).toLocaleDateString([],{day:'numeric',month:'short'})+' '+
+   new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div></div>'}).join('')
+  :'<div class="card small">No results yet.</div>';
+ function secHead(title,link,fn){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 8px">'+
+  '<span class="sectitle">'+title+'</span>'+(link?'<a href="#" onclick="'+fn+';return false" style="color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;text-decoration:none">'+link+'</a>':'')+'</div>'}
  el.innerHTML=
-  '<div class="row" style="margin-bottom:16px">'+
-  '<button onclick="showTab(\'match\')">▶ Start match</button>'+
-  '<button class="secondary" onclick="shareSummary()">📋 Copy summary</button></div>'+
-  '<div class="dashgrid">'+
-  '<div class="dashcard dashfull"><h3>🏸 '+(state.live?'Live match':'Next match')+'</h3>'+liveHTML+'</div>'+
-  '<div class="dashcard"><h3>📅 Today</h3><div class="statgrid" style="grid-template-columns:repeat(3,1fr)">'+
-   '<div class="statbox"><b>'+today.length+'</b><span class="small">Matches</span></div>'+
-   '<div class="statbox"><b>'+todayPts+'</b><span class="small">Points</span></div>'+
-   '<div class="statbox"><b>'+Object.keys(todayPlayers).length+'</b><span class="small">Players</span></div></div>'+
-   (today.length?'<p class="small" style="margin:4px 0 0">Latest: '+matchLine(today[0])+'</p>'
-    :'<p class="small" style="margin:4px 0 0">No matches today yet.</p>')+'</div>'+
-
-  '<div class="dashcard dashfull"><h3>🏆 Top players</h3>'+
-   dashTopRow('⭐ Overall',topOverall,topOverall?
-     (topOverall.sw+topOverall.dw)+'W–'+((topOverall.sp+topOverall.dp)-(topOverall.sw+topOverall.dw))+'L · diff '+diffTxt(topOverall.pf,topOverall.pa):'')+
-   dashTopRow('👥 Doubles',topDoubles,topDoubles?
-     topDoubles.dw+'W–'+topDoubles.dl+'L · diff '+diffTxt(topDoubles.dpf,topDoubles.dpa):'')+
-   dashTopRow('👤 Singles',topSingles,topSingles?
-     topSingles.sw+'W–'+topSingles.sl+'L · '+(topSingles.sp?Math.round(topSingles.sw/topSingles.sp*100):0)+'% wins':'')+
-   '<p class="small" style="margin:8px 0 0">Tap a player for their profile. PF = points for, PA = points against.</p></div>'+
-  '<div class="dashcard"><h3>🏅 Badge holders</h3>'+badgeHTML+'</div>'+
-  '<div class="dashcard"><h3>🎯 Weekly challenges</h3>'+chHTML+'</div>'+
-  '<div class="dashcard dashfull"><h3>🗓 Recent results</h3>'+recentHTML+'</div>'+
-  '<div class="dashcard dashfull"><h3>☁️ Sync room</h3>'+syncHTML+
-   '<button class="secondary" style="width:100%" onclick="showTab(\'teams\')">Room settings</button></div>'+
-  '</div>';
+  '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">'+
+  '<div style="min-width:0"><h1 class="pageh1">Dashboard</h1>'+
+  '<p class="small" style="margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dateStr+' · '+(today.length?today.length+' match'+(today.length===1?'':'es')+' today':'no matches yet today')+'</p></div>'+
+  '<button class="secondary smallbtn" style="flex:none" onclick="showTab(\'teams\')">'+(room?'● Room '+esc(room):'○ Sync off')+'</button></div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">'+
+  '<button class="pillbtn" onclick="showTab(\'match\')">▶ '+(state.live?'Resume match':state.lastFinished?'Next match':'Start match')+'</button>'+
+  '<button class="secondary smallbtn" style="align-self:center" onclick="shareSummary()">📋 Copy summary</button></div>'+
+  '<div style="margin-top:16px">'+liveCard+'</div>'+
+  secHead('Today')+
+  '<div class="tiles4">'+
+  '<div class="tile"><b>'+today.length+'</b><span>Matches</span></div>'+
+  '<div class="tile"><b>'+td+'</b><span>Doubles</span></div>'+
+  '<div class="tile"><b>'+(today.length-td)+'</b><span>Singles</span></div>'+
+  '<div class="tile"><b>'+todayPts+'</b><span>Points</span></div></div>'+
+  (winPills?'<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">'+winPills+'</div>'
+   :'<p class="small" style="margin:8px 0 0">No wins yet today — first set decides the bragging rights.</p>')+
+  secHead('Top players','Full table →',"showTab('table')")+
+  '<div class="seg tabletoggle" style="display:grid;grid-template-columns:1fr 1fr 1fr">'+
+  ['overall','doubles','singles'].map(function(v){
+   return '<button class="'+(dashFormat===v?'on':'')+'" onclick="setDashFormat(\''+v+'\')">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>'}).join('')+'</div>'+topHTML+
+  secHead('🏅 Badge holders','All badges →',"setStatsView('badges');showTab('stats')")+
+  '<div class="badgegrid">'+badgeHTML+'</div>'+
+  secHead('🎯 Weekly challenges','All challenges →',"setStatsView('challenges');showTab('stats')")+chHTML+
+  secHead('Recent results','History →',"showTab('history')")+recentHTML+
+  secHead('☁️ Sync room','Manage →',"showTab('teams')")+
+  '<div class="card"><p style="margin:0;font-size:14px;font-weight:600">'+(room?'● Synced · room '+esc(room):'○ Online sync off')+'</p>'+
+  '<p class="small" style="margin:4px 0 0">'+(room?'Live score, teams, photos, table and history sync to everyone with this code. One scorekeeper at a time.':'Create or join a room in Teams to sync with the Android app and iPhone link.')+'</p></div>';
 }
 
-function render(){renderDashboard();renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
+function render(){renderDailySummaries();renderDashboard();renderAdminLog();renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
  var rw=document.getElementById('rankWins'),rp=document.getElementById('rankPoints'),mm=document.getElementById('minMatchesSel');
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
@@ -1737,6 +2079,8 @@ function handleSyncEvent(ev){
    if(remote.lastFinished&&(mergedIds[remote.lastFinished.id]||
       new Date(remote.lastFinished.date).getTime()<merged.clearedBefore))remote.lastFinished=null;
    remote.tombstones=merged;
+   var _logById={};(state.adminLog||[]).concat(remote.adminLog||[]).forEach(function(e){if(e&&e.id)_logById[e.id]=e});
+   remote.adminLog=Object.values(_logById).sort(function(a,b){return new Date(b.at)-new Date(a.at)}).slice(0,300);
    if(rT>lT||(rT===lT&&rV>lV)||remoteHadDeleted){
     var keepPhotos=state.photos||{};
     sync.applying=true;
