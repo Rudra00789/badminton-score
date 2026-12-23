@@ -92,11 +92,23 @@ nav button.on{color:var(--accent)}
 .panel .score{font-size:clamp(72px,26vw,140px)}
 .checkrow{display:flex;gap:10px;align-items:center}
 .checkrow input{width:auto}
+.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dashcard{background:var(--surface);border-radius:16px;padding:14px 16px;margin:0}
+.dashcard h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
+.dashfull{grid-column:1/-1}
+.dashrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.dashrow:last-child{border-bottom:0}
+.dashrow .grow{flex:1;min-width:0}
+.dashscore{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;line-height:1;text-align:center}
+@media(max-width:420px){nav button{font-size:11px;padding:9px 1px 7px}}
 @media(max-width:420px){.panel{min-height:320px}.pbtns{margin-left:0}.scorerrow .spts{font-size:38px}}
 </style></head><body>
 <header onclick="showTab('teams')"><div id="syncPill">⚪ Online sync off — tap to create or join a room</div><button class="secondary" onclick="event.stopPropagation();shareSummary()">Share</button></header>
 <main>
-<section id="tab-match"><h1 class="pageh1">Next match</h1>
+<section id="tab-dashboard"><h1 class="pageh1">Dashboard</h1>
+ <div id="dashboard"></div>
+</section>
+<section id="tab-match" class="hidden"><h1 class="pageh1">Next match</h1>
  <div id="setup" class="card">
   <h3 style="margin:2px 0">Match setup</h3>
   <label>Format</label>
@@ -297,7 +309,8 @@ nav button.on{color:var(--accent)}
 </section>
 </main>
 <nav>
- <button id="nav-match" class="on" onclick="showTab('match')">🏸 Match</button>
+ <button id="nav-dashboard" class="on" onclick="showTab('dashboard')">🏠 Home</button>
+ <button id="nav-match" onclick="showTab('match')">🏸 Match</button>
  <button id="nav-table" onclick="showTab('table')">🏆 Table</button>
  <button id="nav-stats" onclick="showTab('stats')">📊 Stats</button>
  <button id="nav-history" onclick="showTab('history')">🗓 History</button>
@@ -349,7 +362,7 @@ function allPlayers(){var out=[],seen={};
  return out}
 function playerByKey(k){var a=allPlayers();
  for(var i=0;i<a.length;i++)if(a[i].key===k)return a[i];return null}
-function showTab(t){['match','table','stats','history','teams'].forEach(function(x){
+function showTab(t){['dashboard','match','table','stats','history','teams'].forEach(function(x){
  document.getElementById('tab-'+x).classList.toggle('hidden',x!==t);
  document.getElementById('nav-'+x).classList.toggle('on',x===t)});render()}
 function setTarget(t){state.target=t;save();renderSetup()}
@@ -1410,7 +1423,106 @@ function shareSummary(){var s=stats();
  else if(navigator.share){navigator.share({text:txt})}
  else if(navigator.clipboard){navigator.clipboard.writeText(txt);alert('Summary copied — paste it in WhatsApp')}
  else alert(txt)}
-function render(){renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
+
+/* ===== Dashboard (home/overview; read-only view of existing data) ===== */
+function dashTopRow(label,p,detail){
+ if(!p)return '<div class="dashrow"><div class="grow"><div class="small">'+label+'</div><b>None yet</b></div></div>';
+ return '<div class="dashrow clickable" onclick="openProfile(\''+p.key+'\')">'+
+  avatarHTML(p.key,p.name,p.color||'#c8f542',36)+
+  '<div class="grow"><div class="small">'+label+'</div><b>'+esc(p.name)+'</b>'+
+  '<div class="small">'+esc(detail)+'</div></div></div>'}
+function renderDashboard(){
+ var el=document.getElementById('dashboard');if(!el)return;
+ var today=state.matches.filter(function(m){return dayKey(m.date)===new Date().toDateString()});
+ var todayPts=today.reduce(function(a,m){return a+m.scoreA+m.scoreB},0);
+ var todayPlayers={};today.forEach(function(m){m.A.players.concat(m.B.players)
+  .forEach(function(p){todayPlayers[p.key]=1})});
+ var s=stats();
+ var topOverall=s.players.filter(function(p){return p.sp+p.dp>0})[0]||null;
+ var topDoubles=s.players.filter(function(p){return p.dp>0})
+  .slice().sort(function(a,b){return b.dw-a.dw||(b.dpf-b.dpa)-(a.dpf-a.dpa)||b.dpf-a.dpf})[0]||null;
+ var topSingles=s.singles[0]||null;
+ // live / next match
+ var liveHTML;
+ if(state.live){var l=state.live;
+  liveHTML='<div class="dashscore"><span style="color:'+l.A.color+'">'+esc(l.A.name)+' '+l.scoreA+
+   '</span> – <span style="color:'+l.B.color+'">'+l.scoreB+' '+esc(l.B.name)+'</span></div>'+
+   '<p class="center small">'+(l.mode==='singles'?'Singles':'Doubles')+' · '+l.target+' points'+
+   (l.deuce?' · Deuce — 2 in a row wins':'')+' · '+
+   esc((l.serve==='A'?l.A:l.B).name)+' serving</p>'+
+   '<button style="width:100%" onclick="showTab(\'match\')">▶ Open live match</button>';
+ }else if(state.lastFinished&&state.lastFinished.rotation){
+  var m=state.lastFinished,nxt=m.rotation;
+  liveHTML='<p class="center" style="font-size:18px;margin:4px 0">Last: '+esc(m.A.name)+
+   ' <b>'+m.scoreA+'–'+m.scoreB+'</b> '+esc(m.B.name)+'</p>'+
+   '<p class="center small">'+esc(nxt.note||'')+'</p>'+
+   '<button style="width:100%" onclick="winnerStays();showTab(\'match\')">▶ Next: '+esc(nxt.nextLabel)+'</button>';
+ }else{
+  liveHTML='<p class="small" style="margin:4px 0">No live match. '+
+   (state.matches.length?'Start the next match when players are ready.':
+    'Play your first match to fill this dashboard.')+'</p>'+
+   '<button style="width:100%" onclick="showTab(\'match\')">▶ Start match</button>';
+ }
+ // badges (holders only, compact)
+ var badges=badgeHolders();
+ var badgeHTML=badges.map(function(b){
+  return '<div class="dashrow"><div class="grow"><b>'+b.icon+' '+esc(b.name)+'</b>'+
+   '<div class="small">'+(b.holders.length
+     ? b.holders.map(function(h){return esc(h.name)}).join(', ')
+     : 'None yet')+'</div></div></div>'}).join('');
+ // weekly challenges: nearest to completion first, top 3 + count done
+ var ch=weeklyChallenges().slice().sort(function(a,b){
+  return (b.progress/b.target)-(a.progress/a.target)});
+ var chDone=ch.filter(function(c){return c.progress>=c.target}).length;
+ var chHTML=ch.slice(0,3).map(function(c){return challengeHTML(c)}).join('')+
+  '<p class="small" style="margin:8px 0 0">'+chDone+' of '+ch.length+
+  ' weekly challenges complete · <a href="#" onclick="setStatsView(\'challenges\');showTab(\'stats\');return false" style="color:var(--accent)">see all</a></p>';
+ // recent results (state.matches is newest-first)
+ var recent=state.matches.slice(0,5);
+ var recentHTML=recent.length?recent.map(function(m){
+   return '<div class="dashrow"><div class="grow">'+matchLine(m)+
+    '<div class="small">'+new Date(m.date).toLocaleDateString([],{day:'numeric',month:'short'})+
+    ' · '+new Date(m.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+
+    '</div></div></div>'}).join('')
+  :'<p class="small">No results yet.</p>';
+ // sync status (sync object lives in the second script; guard on first render)
+ var syncHTML;
+ if(window.sync&&sync.room){
+  syncHTML='<p style="margin:4px 0"><b>'+esc(sync.status||'Sync room joined')+'</b></p>'+
+   '<p class="small">Room <b>'+esc(sync.room)+'</b> — live score, teams, photos, table and history sync to everyone with this code. One scorekeeper at a time.</p>';
+ }else{
+  syncHTML='<p style="margin:4px 0"><b>⚪ Sync off</b></p>'+
+   '<p class="small">Scores are only on this phone. Create or join a room in Teams to sync with friends.</p>';
+ }
+ el.innerHTML=
+  '<div class="dashgrid">'+
+  '<div class="dashcard dashfull"><h3>🏸 '+(state.live?'Live match':'Next match')+'</h3>'+liveHTML+'</div>'+
+  '<div class="dashcard"><h3>📅 Today</h3><div class="statgrid" style="grid-template-columns:repeat(3,1fr)">'+
+   '<div class="statbox"><b>'+today.length+'</b><span class="small">Matches</span></div>'+
+   '<div class="statbox"><b>'+todayPts+'</b><span class="small">Points</span></div>'+
+   '<div class="statbox"><b>'+Object.keys(todayPlayers).length+'</b><span class="small">Players</span></div></div>'+
+   (today.length?'<p class="small" style="margin:4px 0 0">Latest: '+matchLine(today[0])+'</p>'
+    :'<p class="small" style="margin:4px 0 0">No matches today yet.</p>')+'</div>'+
+  '<div class="dashcard"><h3>☁️ Sync room</h3>'+syncHTML+
+   '<button class="secondary" style="width:100%" onclick="showTab(\'teams\')">Room settings</button></div>'+
+  '<div class="dashcard dashfull"><h3>🏆 Top players</h3>'+
+   dashTopRow('⭐ Overall',topOverall,topOverall?
+     (topOverall.sw+topOverall.dw)+'W–'+((topOverall.sp+topOverall.dp)-(topOverall.sw+topOverall.dw))+'L · diff '+diffTxt(topOverall.pf,topOverall.pa):'')+
+   dashTopRow('👥 Doubles',topDoubles,topDoubles?
+     topDoubles.dw+'W–'+topDoubles.dl+'L · diff '+diffTxt(topDoubles.dpf,topDoubles.dpa):'')+
+   dashTopRow('👤 Singles',topSingles,topSingles?
+     topSingles.sw+'W–'+topSingles.sl+'L · '+(topSingles.sp?Math.round(topSingles.sw/topSingles.sp*100):0)+'% wins':'')+
+   '<p class="small" style="margin:8px 0 0">Tap a player for their profile. PF = points for, PA = points against.</p></div>'+
+  '<div class="dashcard"><h3>🏅 Badge holders</h3>'+badgeHTML+'</div>'+
+  '<div class="dashcard"><h3>🎯 Weekly challenges</h3>'+chHTML+'</div>'+
+  '<div class="dashcard dashfull"><h3>🗓 Recent results</h3>'+recentHTML+'</div>'+
+  '</div>'+
+  '<div class="row" style="margin-top:12px">'+
+  '<button onclick="showTab(\'match\')">▶ Start match</button>'+
+  '<button class="secondary" onclick="shareSummary()">📋 Share summary</button></div>';
+}
+
+function render(){renderDashboard();renderSetup();renderLive();renderTable();renderHistory();renderTeams();renderStats();renderPinStatus();applyAdminVisibility();
  var rw=document.getElementById('rankWins'),rp=document.getElementById('rankPoints'),mm=document.getElementById('minMatchesSel');
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
@@ -1424,7 +1536,7 @@ var deviceId=localStorage.getItem('badmintonDevice')||('dev'+Math.random().toStr
 localStorage.setItem('badmintonDevice',deviceId);
 function setSyncStatus(s){sync.status=s;var el=document.getElementById('syncStatus');
  if(el)el.textContent=s;var pill=document.getElementById('syncPill');
- if(pill)pill.textContent=s;}
+ if(pill)pill.textContent=s;if(window.renderDashboard)renderDashboard();}
 
 function sha256Fallback(ascii){function rr(v,a){return(v>>>a)|(v<<(32-a))}
  var mp=Math.pow,mw=mp(2,32),i,j,result='',words=[],bitLen=ascii.length*8;
