@@ -338,6 +338,7 @@ nav button .nic svg{width:21px;height:21px}
  .seg.tabletoggle button,.tabletoggle button{font-size:14px}}
 
 /* ===== v3.6 admin parity only (UI freeze) ===== */
+/* v3.7: individual scorer wire-shape fix only, no UI change */
 .adminhead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .adminhead h3{margin:0;font-size:24px}
 .adminshield{width:26px;height:26px;flex:none;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -613,6 +614,132 @@ function defaultState(){return{teams:[
  {id:uid(),name:'Team C',color:COLORS[2],players:['Player 5','Player 6']}],
  solo:[],photos:{},matches:[],live:null,target:21,mode:'doubles',setupKind:'teams',lastFinished:null,customChallenges:[],rankMode:'wins',minMatches:0,tombstones:{matchIds:[],clearedBefore:0,resetAt:0},session:null,admins:{primaryName:'',secondName:'',primaryKey:'',secondKey:''},adminLog:[]}}
 var state=load();
+
+/* ===== v3.7 individual scorer wire-shape compatibility =====
+   Muse contract: finished scorers nested {A:{key:n},B:{key:n},unknownA,unknownB};
+   live scorers flat rally-ordered (playerKey|null)[]; no lastScorer field.
+   Web internal shape stays flat counts + unknownA/B + lastScorer + scorerSeq. */
+function _num(v){v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0}
+function _sidePlayers(side){return side&&Array.isArray(side.players)?side.players.map(function(x){
+ return typeof x==='string'?{key:'',name:x}:{key:(x&&x.key)||'',name:(x&&x.name)||''}}):[]}
+function _flattenScorers(raw,A,B,scoreA,scoreB){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ var flat={},unkA=null,unkB=null,nested=false;
+ ['A','B'].forEach(function(sd){
+  var bag=raw[sd];
+  if(bag&&typeof bag==='object'&&!Array.isArray(bag)){nested=true;
+   Object.keys(bag).forEach(function(k){var n=_num(bag[k]);if(n)flat[k]=(flat[k]||0)+n})}});
+ if(!nested){Object.keys(raw).forEach(function(k){
+  if(k==='unknownA'||k==='unknownB')return;var n=_num(raw[k]);
+  if(n&&raw[k]!=null&&typeof raw[k]!=='object')flat[k]=(flat[k]||0)+n})}
+ if(raw.unknownA!=null)unkA=_num(raw.unknownA);
+ if(raw.unknownB!=null)unkB=_num(raw.unknownB);
+ // Remap numeric player-id keys / name keys to side player keys when possible
+ var byName={},valid={};
+ [A,B].forEach(function(S){_sidePlayers(S).forEach(function(pl){
+  if(pl.key)valid[pl.key]=1;if(pl.name)byName[pl.name]=pl.key})});
+ var out={};
+ Object.keys(flat).forEach(function(k){
+  var key=valid[k]?k:(byName[k]||k);out[key]=(out[key]||0)+flat[k]});
+ function credited(S){return _sidePlayers(S).reduce(function(a,pl){return a+(out[pl.key]||0)},0)}
+ if(unkA==null)unkA=Math.max(0,(scoreA||0)-credited(A));
+ if(unkB==null)unkB=Math.max(0,(scoreB||0)-credited(B));
+ return{scorers:out,unknownA:unkA,unknownB:unkB}}
+function _normalizeMatchScorers(m){
+ if(!m||typeof m!=='object')return m;
+ // Backend shape -> web shape (only when web sides are missing)
+ if((!m.A||!m.B)&&(m.pairA||m.pairB||m.format)){
+  var snap=null;try{snap=m.wireSnapshot?JSON.parse(m.wireSnapshot):null}catch(e){}
+  function side(pair,teamId,snapSide){
+   if(snapSide&&snapSide.players)return snapSide;
+   var names=(pair&&pair.names)||[];
+   return{key:(snapSide&&snapSide.key)||String(teamId||''),name:(pair&&pair.teamName)||names.join(' & '),
+    sub:names.join(' & '),color:(snapSide&&snapSide.color)||'#c8f542',
+    players:names.map(function(n,i){return{key:'r:'+((snapSide&&snapSide.key)||teamId)+':'+i,name:n}})}}
+  m.A=side(m.pairA,m.teamAId,snap&&snap.A);m.B=side(m.pairB,m.teamBId,snap&&snap.B);
+  m.mode=m.format||m.mode||'doubles';m.target=m.targetPoints||m.target||21;
+  m.date=m.date||m.playedAt||new Date().toISOString();
+  if(!m.winnerKey&&snap)m.winnerKey=snap.winnerKey;
+  if(!m.winnerKey)m.winnerKey=(m.scoreA>m.scoreB?m.A.key:m.B.key);
+  if(m.scorers==null&&snap&&snap.scorers)m.scorers=snap.scorers;
+  if(m.scorers==null&&m.scorerBreakdown){
+   // numeric player-id keys -> side player keys by position in pair playerIds
+   var bd=m.scorerBreakdown,conv={A:{},B:{},unknownA:bd.unknownA,unknownB:bd.unknownB};
+   [['A',m.pairA,m.A],['B',m.pairB,m.B]].forEach(function(x){
+    var ids=(x[1]&&x[1].playerIds)||[];
+    Object.keys(bd[x[0]]||{}).forEach(function(pid){
+     var i=ids.map(String).indexOf(String(pid));
+     var key=i>=0&&x[2].players[i]?x[2].players[i].key:pid;
+     conv[x[0]][key]=bd[x[0]][pid]})});
+   m.scorers=conv}}
+ if(m.mode==='singles')return m;
+ var raw=m.scorers;
+ if(raw==null&&m.scorerBreakdown)raw=m.scorerBreakdown;
+ if(raw!=null){
+  var f=_flattenScorers(raw,m.A,m.B,m.scoreA,m.scoreB);
+  if(f){m.scorers=f.scorers;
+   if(m.unknownA==null||raw.unknownA!=null)m.unknownA=f.unknownA;
+   if(m.unknownB==null||raw.unknownB!=null)m.unknownB=f.unknownB}}
+ return m}
+function _normalizeLiveScorers(l){
+ if(!l||typeof l!=='object')return l;
+ if(l.mode==='singles')return l;
+ if(Array.isArray(l.scorers)){
+  var seq=l.scorers.slice(),flat={},unkA=0,unkB=0;
+  // Side of each point from history score progression when available;
+  // unknown side attribution falls back to remaining score totals.
+  var hist=Array.isArray(l.history)?l.history:[];
+  seq.forEach(function(k,i){
+   if(k)flat[k]=(flat[k]||0)+1;
+   else{
+    var side=null;
+    if(hist[i]&&hist[i+1])side=hist[i+1].scoreA>hist[i].scoreA?'A':'B';
+    else if(hist[i]&&i===seq.length-1)side=(l.scoreA>hist[i].scoreA)?'A':'B';
+    if(side==='A')unkA++;else if(side==='B')unkB++;
+    else if(unkA<Math.max(0,(l.scoreA||0)-_sidePlayers(l.A).reduce(function(a,p){return a+(flat[p.key]||0)},0)))unkA++;
+    else unkB++}});
+  // Recompute unknowns exactly from scores minus credited (Muse does this)
+  function cred(S){return _sidePlayers(S).reduce(function(a,p){return a+(flat[p.key]||0)},0)}
+  l.scorerSeq=seq;l.scorers=flat;
+  l.unknownA=Math.max(0,(l.scoreA||0)-cred(l.A));
+  l.unknownB=Math.max(0,(l.scoreB||0)-cred(l.B));
+  l.lastScorer=seq.length?seq[seq.length-1]:null;
+ }else if(l.scorers&&typeof l.scorers==='object'){
+  var f=_flattenScorers(l.scorers,l.A,l.B,l.scoreA,l.scoreB);
+  if(f){l.scorers=f.scorers;
+   if(l.unknownA==null)l.unknownA=f.unknownA;
+   if(l.unknownB==null)l.unknownB=f.unknownB}
+  if(!Array.isArray(l.scorerSeq))l.scorerSeq=null;
+ }
+ if(l.unknownA==null)l.unknownA=0;
+ if(l.unknownB==null)l.unknownB=0;
+ return l}
+function _nestedScorers(m){
+ if(!m||m.mode==='singles'||!m.scorers)return undefined;
+ var out={A:{},B:{},unknownA:0,unknownB:0};
+ [['A',m.A,m.scoreA],['B',m.B,m.scoreB]].forEach(function(x){
+  var credited=0;
+  _sidePlayers(x[1]).forEach(function(pl){var n=_num(m.scorers[pl.key]);
+   if(n){out[x[0]][pl.key]=n;credited+=n}});
+  out[x[0]==='A'?'unknownA':'unknownB']=Math.max(0,(x[2]||0)-credited)});
+ return out}
+function _liveScorerSeq(l){
+ if(!l||l.mode==='singles')return undefined;
+ var total=(l.scoreA||0)+(l.scoreB||0),seq=[];
+ if(Array.isArray(l.scorerSeq))seq=l.scorerSeq.slice();
+ if(seq.length<total){
+  // Synthesize from counts for old web live matches (order approximate,
+  // lastScorer kept last); unknowns are null.
+  var bag=[];
+  Object.keys(l.scorers||{}).forEach(function(k){
+   for(var i=0;i<_num(l.scorers[k]);i++)bag.push(k)});
+  var unk=Math.max(0,total-bag.length);
+  for(var j=0;j<unk;j++)bag.push(null);
+  if(l.lastScorer){var ix=bag.lastIndexOf(l.lastScorer);
+   if(ix>=0){bag.splice(ix,1);bag.push(l.lastScorer)}}
+  seq=bag}
+ while(seq.length<total)seq.unshift(null);
+ return seq.slice(seq.length-total)}
 function normalizeState(s){
  if(!s||typeof s!=='object')return null;
  // Muse Space may publish its backend shape: teams with player1/player2 or
@@ -638,9 +765,13 @@ function normalizeState(s){
    cand.forEach(function(x){if(x&&players.indexOf(String(x))<0&&players.length<2)players.push(String(x))});}
   while(players.length<2)players.push('Player '+(players.length+1));
   var tid=t.id!=null?String(t.id):uid();
+  var _idMap=(s.sync&&s.sync.idMap&&s.sync.idMap.teams)||{};
+  Object.keys(_idMap).forEach(function(w){if(String(_idMap[w])===tid)tid=w});
   return Object.assign({},t,{id:tid,name:String(t.name||('Team '+(i+1))),players:players.slice(0,2),
    active:t.active!==false&&t.archived!==true,
-   playerKeys:Array.isArray(t.playerKeys)&&t.playerKeys.length>=2?t.playerKeys.slice(0,2):t.playerKeys,
+   playerKeys:Array.isArray(t.playerKeys)&&t.playerKeys.length>=2?t.playerKeys.slice(0,2):
+    (Array.isArray(t.players)&&t.players.every(function(x){return x&&x.key})?t.players.map(function(x){return x.key}).slice(0,2):
+     ['r:'+tid+':0','r:'+tid+':1']),
    color:t.color||COLORS[i%COLORS.length]})});
  // standalone players from a top-level players list (no teamId)
  if((!Array.isArray(s.solo)||!s.solo.length)&&Array.isArray(s.players)){
@@ -691,6 +822,9 @@ function normalizeState(s){
    if(ps.length<2)return;seen[id]=1;
    s.teams.push({id:id,name:String(side.name||('Team '+(s.teams.length+1))),players:ps.slice(0,2),
     playerKeys:side.players.map(function(x){return x&&x.key}).filter(Boolean),color:COLORS[s.teams.length%COLORS.length],active:true})})})}
+ s.matches=s.matches.map(_normalizeMatchScorers);
+ if(s.live)s.live=_normalizeLiveScorers(s.live);
+ if(s.lastFinished)s.lastFinished=_normalizeMatchScorers(s.lastFinished);
  return s}
 function isStarterTeams(s){
  if(!s||!Array.isArray(s.teams)||!s.teams.length)return true;
@@ -929,18 +1063,21 @@ function startMatch(mode,aKey,bKey,target){
  var A=sideSnapshot(mode,aKey),B=sideSnapshot(mode,bKey);
  if(!A||!B){alert('Selection no longer exists');render();return}
  state.live={mode:mode,A:A,B:B,target:target||state.target,scoreA:0,scoreB:0,
-  serve:state.firstServe||'A',deuce:false,streakTeam:null,streak:0,history:[],scorers:{},unknownA:0,unknownB:0,lastScorer:null};
+  serve:state.firstServe||'A',deuce:false,streakTeam:null,streak:0,history:[],scorers:{},scorerSeq:[],unknownA:0,unknownB:0,lastScorer:null};
  state.lastFinished=null;save();render()}
 function point(side,scorerKey){var l=state.live;if(!l)return;
  l.scorers=l.scorers||{};l.unknownA=l.unknownA||0;l.unknownB=l.unknownB||0;
  l.history.push({scoreA:l.scoreA,scoreB:l.scoreB,serve:l.serve,deuce:l.deuce,
   streakTeam:l.streakTeam,streak:l.streak,scorers:JSON.parse(JSON.stringify(l.scorers)),
-  unknownA:l.unknownA,unknownB:l.unknownB,lastScorer:l.lastScorer||null});
+  unknownA:l.unknownA,unknownB:l.unknownB,lastScorer:l.lastScorer||null,
+  scorerSeq:Array.isArray(l.scorerSeq)?l.scorerSeq.slice():null});
  if(side==='A')l.scoreA++;else l.scoreB++;l.serve=side;
  if(l.mode==='singles'){var sp=(side==='A'?l.A:l.B).players[0];
   l.scorers[sp.key]=(l.scorers[sp.key]||0)+1;l.lastScorer=sp.key}
  else if(scorerKey){l.scorers[scorerKey]=(l.scorers[scorerKey]||0)+1;l.lastScorer=scorerKey}
  else{if(side==='A')l.unknownA++;else l.unknownB++;l.lastScorer=null}
+ if(l.mode==='doubles'){if(!Array.isArray(l.scorerSeq))l.scorerSeq=_liveScorerSeq(l)||[];
+  l.scorerSeq.push(scorerKey||null)}
  var T=l.target,gp=T-1;
  if(!l.deuce&&l.scoreA>=gp&&l.scoreB>=gp){l.deuce=true;l.streakTeam=null;l.streak=0}
  else if(l.deuce){
@@ -1024,7 +1161,7 @@ function finishMatch(winner){var l=state.live;
  if(navigator.vibrate)navigator.vibrate([120,60,180])}
 function undo(){var l=state.live;if(!l||!l.history.length)return;
  var p=l.history.pop();l.scoreA=p.scoreA;l.scoreB=p.scoreB;l.serve=p.serve;
- l.deuce=p.deuce;l.streakTeam=p.streakTeam;l.streak=p.streak;l.scorers=p.scorers||{};l.unknownA=p.unknownA||0;l.unknownB=p.unknownB||0;l.lastScorer=p.lastScorer||null;save();render()}
+ l.deuce=p.deuce;l.streakTeam=p.streakTeam;l.streak=p.streak;l.scorers=p.scorers||{};l.unknownA=p.unknownA||0;l.unknownB=p.unknownB||0;l.lastScorer=p.lastScorer||null;l.scorerSeq=Array.isArray(p.scorerSeq)?p.scorerSeq:null;save();render()}
 function resetLive(){var l=state.live;if(!l)return;
  if(!confirm('Reset this match to 0–0?'))return;
  startMatch(l.mode,l.A.key,l.B.key,l.target)}
@@ -1311,7 +1448,7 @@ function renderTeamVisibility(){
  var room=(window.sync&&sync.room)||localStorage.getItem('badmintonRoom')||'';
  var placeholder=isPlaceholderState(state);
  var names=state.teams.map(function(t){return esc(t.name)+' ('+esc((t.players||[]).join(' & '))+')'+(t.active===false?' · archived':'')}).join('<br>');
- el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+' · if this does not say v3.6, close and reopen the link</p>'+
+ el.innerHTML='<h3 style="margin:2px 0">👥 Your teams on this device</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.7')+' · if this does not say v3.7, close and reopen the link</p>'+
   '<p class="small" style="margin:6px 0"><b>'+state.teams.length+' teams · '+allPlayers().length+' players</b> · '+active.length+' active'+(archived.length?' · '+archived.length+' archived (shown below, tap Reactivate to use again)':'')+'</p>'+
   '<p class="small" style="margin:6px 0">'+names+'</p>'+
   (placeholder&&!room?'<p class="small"><b>These are starter teams, only on this phone/browser.</b> Your real teams are not deleted — this web address has separate storage from Muse and from any old link. Join the <b>same room code</b> used in Muse/Android in Online sync below and your teams, players, photos and history will restore here. Do not create a new room if you already have one.</p>':
@@ -2190,7 +2327,7 @@ function render(){[renderDailySummaries,renderDashboard,renderAdminLog,renderSet
  if(rw){rw.classList.toggle('on',state.rankMode!=='points');rp.classList.toggle('on',state.rankMode==='points');mm.value=String(state.minMatches||0)}}
 render();
 </script>
-<script>var APP_VERSION='3.6';window.APP_VERSION=APP_VERSION;</script>
+<script>var APP_VERSION='3.7';window.APP_VERSION=APP_VERSION;</script>
 <script src="nostr.bundle.js?v=35"></script>
 <script>
 /* ===== Online sync (Nostr relays, room code = shared secret) ===== */
@@ -2347,7 +2484,20 @@ function publishEvent(dTag,plaintext){
  sync.sockets.forEach(function(ws){if(ws.readyState===1)ws.send(msg)});
 }
 function stateForSync(){var copy=JSON.parse(JSON.stringify(state));if(copy.admins)delete copy.admins.pinHash;
- copy.photoKeys=Object.keys(copy.photos||{});copy.photos={};return copy}
+ copy.photoKeys=Object.keys(copy.photos||{});copy.photos={};
+ // Publish Muse wire contract: finished nested, live flat sequence.
+ (copy.matches||[]).forEach(function(m){var n=_nestedScorers(m);
+  if(n)m.scorers=n;else delete m.scorers;delete m.unknownA;delete m.unknownB;delete m.scorerSeq});
+ if(copy.lastFinished){var ln=_nestedScorers(copy.lastFinished);
+  if(ln)copy.lastFinished.scorers=ln;else delete copy.lastFinished.scorers;
+  delete copy.lastFinished.unknownA;delete copy.lastFinished.unknownB;delete copy.lastFinished.scorerSeq}
+ if(copy.live){var seq=_liveScorerSeq(copy.live);
+  if(seq)copy.live.scorers=seq;else delete copy.live.scorers;
+  delete copy.live.unknownA;delete copy.live.unknownB;delete copy.live.lastScorer;delete copy.live.scorerSeq;
+  if(Array.isArray(copy.live.history))copy.live.history=copy.live.history.map(function(h){
+   return{scoreA:h.scoreA,scoreB:h.scoreB,serve:h.serve,deuce:!!h.deuce,
+    streakTeam:h.streakTeam||null,streak:h.streak||0}})}
+ return copy}
 function publishState(force){
  if(!sync.room||!sync.sk||sync.applying)return;
  if(sync.awaitingRemote&&!sync.receivedRemote)return;
@@ -2466,7 +2616,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
   var _d=document.getElementById('syncDiag');if(_d)_d.innerHTML=syncDiagHTML();return}
  el.dataset.cardKey=_key;
  if(sync.room){
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.7')+'</p>'+
    '<p class="small" id="syncStatus">'+esc(sync.status)+'</p>'+
    '<p>Room code:<br><b style="font-size:20px;letter-spacing:1px">'+esc(sync.room)+'</b></p>'+
    '<p class="small">Share this code with friends. Anyone with the code can join, see and update scores — keep it within your group.</p>'+
@@ -2476,7 +2626,7 @@ function renderSyncCard(force){var el=document.getElementById('syncCard');if(!el
    '<div class="row" style="margin-top:8px"><button class="secondary" onclick="copyRoomCode()">📋 Copy code</button>'+
    '<button class="danger" onclick="leaveRoom()">Leave room</button></div>';
  }else{
-  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.6')+'</p>'+
+  el.innerHTML='<h3 style="margin:2px 0">☁️ Online sync</h3><p class="small" style="margin:2px 0">Smash Log v'+(window.APP_VERSION||'3.7')+'</p>'+
    '<p class="small" id="syncStatus">⚪ Sync off — scores are only on this phone.</p>'+
    '<button style="width:100%" onclick="createRoom()">＋ Create sync room</button>'+
    '<label>Or join with a friend\'s room code</label>'+
@@ -2511,7 +2661,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   try{if(_hadController&&!sessionStorage.getItem('smashLogSwReloaded')){
    sessionStorage.setItem('smashLogSwReloaded','1');location.reload()}}catch(e){}
  });
- navigator.serviceWorker.register('sw.js?v=36').then(function(reg){
+ navigator.serviceWorker.register('sw.js?v=37').then(function(reg){
   if(reg&&reg.update)reg.update().catch(function(){});
  }).catch(function(){});
 }
